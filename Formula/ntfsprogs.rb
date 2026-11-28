@@ -6,8 +6,8 @@
 class Ntfsprogs < Formula
   desc "User-space NTFS utilities (mkntfs, ntfsls, ntfscat, ntfsclone, ...)"
   homepage "https://www.tuxera.com/community/open-source-ntfs-3g/"
-  url "https://github.com/tuxera/ntfs-3g/archive/refs/tags/2026.9.28.tar.gz"
-  sha256 "8a75293f07bf40df5701d296de32a4cb0e46d6ae135abb4f41b438df9868a390"
+  url "https://github.com/tuxera/ntfs-3g/archive/refs/tags/2026.11.23.tar.gz"
+  sha256 "fa72b202a4ee509436e722172e7a94d12ab917fb4cacf2b4994fd45be2ea5cb8"
   license all_of: ["GPL-2.0-or-later", "LGPL-2.0-or-later"]
 
   livecheck do
