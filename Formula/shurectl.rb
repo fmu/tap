@@ -18,8 +18,8 @@
 class Shurectl < Formula
   desc "Terminal UI configurator for Shure USB audio interfaces and microphones"
   homepage "https://github.com/Humblemonk/shurectl"
-  url "https://github.com/Humblemonk/shurectl/releases/download/v2.19.0/shurectl-v2.19.0-universal-apple-darwin.tar.gz"
-  sha256 "539bad7d496ba289a89e897120001d2138bc73ba2e53b521d524984e27235fa9"
+  url "https://github.com/Humblemonk/shurectl/releases/download/v2.20.0/shurectl-v2.20.0-universal-apple-darwin.tar.gz"
+  sha256 "43bebe08ebd73a12aff9c7a59e3ff7ff69a57b539bf9bb9b1b2d42bf80fc6db9"
   license "GPL-3.0-only"
 
   livecheck do
