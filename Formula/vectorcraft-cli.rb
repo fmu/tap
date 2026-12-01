@@ -18,8 +18,8 @@
 class VectorcraftCli < Formula
   desc "Headless VectorCraft engine to draw, edit and export vector artwork"
   homepage "https://getartcraft.com/apps/vectorcraft"
-  url "https://github.com/storytold/vectorcraft/releases/download/v0.25.0/vectorcraft-cli-0.25.0-macos-universal.zip"
-  sha256 "2863744a56d188fc1fc13967497051ef74441cbe66e93ceb1aff31e1afa8da6b"
+  url "https://github.com/storytold/vectorcraft/releases/download/v0.25.1/vectorcraft-cli-0.25.1-macos-universal.zip"
+  sha256 "64afc7dc95b101957ca21b1447ddc6bf73aa09d00260ac2099dcd818d82ccb0c"
   license any_of: ["MIT", "Apache-2.0"]
 
   livecheck do
