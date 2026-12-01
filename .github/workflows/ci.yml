@@ -120,11 +120,9 @@ jobs:
               brew audit --strict \
                 fmu/tap/gbrain \
                 fmu/tap/qwen3-embed \
-                fmu/tap/designcraft-cli \
                 fmu/tap/figcraft-cli \
                 fmu/tap/solidcraft-cli \
                 fmu/tap/vectorcraft-cli \
-                fmu/tap/wordcraft-cli \
                 fmu/tap/shurectl \
                 fmu/tap/safari-ext-sponsorblock \
                 fmu/tap/safari-ext-dearrow \
@@ -177,11 +175,9 @@ jobs:
           if [ "$FULL" = "true" ]; then
             brew install fmu/tap/qwen3-embed
             brew install fmu/tap/gbrain
-            brew install fmu/tap/designcraft-cli
             brew install fmu/tap/figcraft-cli
             brew install fmu/tap/solidcraft-cli
             brew install fmu/tap/vectorcraft-cli
-            brew install fmu/tap/wordcraft-cli
             brew install fmu/tap/shurectl
             brew install fmu/tap/safari-ext-sponsorblock
             brew install fmu/tap/safari-ext-dearrow
@@ -280,11 +276,9 @@ jobs:
           if [ "$FULL" = "true" ]; then
             brew test fmu/tap/qwen3-embed
             brew test fmu/tap/gbrain
-            brew test fmu/tap/designcraft-cli
             brew test fmu/tap/figcraft-cli
             brew test fmu/tap/solidcraft-cli
             brew test fmu/tap/vectorcraft-cli
-            brew test fmu/tap/wordcraft-cli
             brew test fmu/tap/shurectl
             brew test fmu/tap/safari-ext-sponsorblock
             brew test fmu/tap/safari-ext-dearrow

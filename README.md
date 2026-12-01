@@ -29,11 +29,9 @@ brew install fmu/tap/serena        # semantic code retrieval/editing MCP toolkit
 brew install fmu/tap/serena-full   # serena with pinned OSS language servers
 brew install fmu/tap/serena-jetbrains  # serena with the paid JetBrains plugin backend
 brew install fmu/tap/gbrain fmu/tap/qwen3-embed
-brew install fmu/tap/designcraft-cli  # the headless DesignCraft engine (matches the app cask)
 brew install fmu/tap/figcraft-cli  # the headless FigCraft engine (matches the app cask)
 brew install fmu/tap/solidcraft-cli  # the headless SolidCraft engine (same stream as the app cask)
 brew install fmu/tap/vectorcraft-cli  # the headless VectorCraft engine (matches the app cask)
-brew install fmu/tap/wordcraft-cli  # the headless WordCraft engine (matches the app cask)
 brew install fmu/tap/shurectl      # terminal UI for Shure USB mics and audio interfaces
 brew install fmu/tap/zed-remote-server  # the server Zed runs on a remote development host
 brew install fmu/tap/safari-ext-sponsorblock  # SponsorBlock for Safari, built from the release asset
@@ -641,34 +639,6 @@ brew unlink serena && brew link serena
 same release; the IntelliJ and plugin pins are bumped by hand together with
 their checksums.
 
-### designcraft-cli
-
-The headless half of [DesignCraft](https://getartcraft.com/apps/designcraft),
-the page-layout app that is the `designcraft` cask in homebrew-cask. Upstream
-publishes the CLI as a self-contained universal macOS binary next to the app's
-own artifacts, so the formula installs that release asset instead of compiling
-the engine with Rust: `brew install` and `brew upgrade` download it rather than
-spending several minutes in `cargo install`. It runs the app's own layout
-composer, renderer and exporter without a window:
-
-```bash
-brew install fmu/tap/designcraft-cli
-designcraft-cli --version
-designcraft-cli commands footnote                       # commands whose id/label/menu match
-designcraft-cli run --sample --export page.png          # render a page of the built-in sample
-designcraft-cli script page.dcs --export page.pdf       # batch-edit then export
-designcraft-cli mcp                                     # MCP server over stdio
-```
-
-The CLI and the app are built from one upstream tag: the formula was added at
-`0.15.2`, the version the `designcraft` cask is on, and the scheduled bump moves
-it to the latest upstream release — the same release homebrew-cask's autobump
-puts the app on. The release binary is Developer ID signed and universal
-(arm64 and x86_64), and unlike a source build it embeds the optional extra fonts
-from [`storytold/craft-fonts`](https://github.com/storytold/craft-fonts), so
-non-Latin scripts are set in their intended faces instead of falling back to
-system fonts. Upstream ships no Linux CLI binary, so the formula is macOS-only.
-
 ### figcraft-cli
 
 The headless half of [FigCraft](https://getartcraft.com/apps/figcraft), the
@@ -750,37 +720,6 @@ vectorcraft-cli mcp                                    # MCP server over stdio
 
 The CLI and the app are built from one upstream tag: the formula was added at
 `0.20.0`, the version the `vectorcraft` cask is on, and the scheduled bump moves
-it to the latest upstream release — the same release homebrew-cask's autobump
-puts the app on. The release binary is Developer ID signed, notarized and
-universal (arm64 and x86_64), and unlike a source build it embeds the optional
-extra fonts from
-[`storytold/craft-fonts`](https://github.com/storytold/craft-fonts), so
-non-Latin text is set in its intended faces instead of falling back to system
-fonts. Upstream ships no Linux CLI binary, so the formula is macOS-only.
-
-### wordcraft-cli
-
-The headless half of [WordCraft](https://getartcraft.com/apps/wordcraft), the
-word processor that is the `wordcraft` cask in homebrew-cask. Upstream publishes
-the CLI as a self-contained universal macOS binary next to the app's own
-artifacts, so the formula installs that release asset instead of compiling the
-engine with Rust: `brew install` and `brew upgrade` download it rather than
-spending several minutes in `cargo install`. It runs the app's own document
-model, saver and exporters without a window:
-
-```bash
-brew install fmu/tap/wordcraft-cli
-wordcraft-cli --version
-wordcraft-cli commands                                 # the command catalogue
-wordcraft-cli convert report.docx report.pdf           # docx, pdf, odt, rtf, html, md, tex, txt, png
-wordcraft-cli text report.docx                         # plain text
-wordcraft-cli inspect report.docx                      # structure as JSON
-wordcraft-cli run --template sample --cmd 'text.insert={"text":"Hello"}' --save out.docx
-wordcraft-cli mcp                                      # MCP server over stdio
-```
-
-The CLI and the app are built from one upstream tag: the formula was added at
-`0.14.0`, the version the `wordcraft` cask is on, and the scheduled bump moves
 it to the latest upstream release — the same release homebrew-cask's autobump
 puts the app on. The release binary is Developer ID signed, notarized and
 universal (arm64 and x86_64), and unlike a source build it embeds the optional
@@ -1187,11 +1126,9 @@ everything.
 | `mesh-llm` | `Mesh-LLM/mesh-llm` | `v*` |
 | `ghidra-mcp` | `LaurieWired/GhidraMCP` | `<version>` |
 | `gbrain` | `garrytan/gbrain` | `v*` |
-| `designcraft-cli` | `storytold/designcraft` | `v*` (the tag the `designcraft` cask is on) |
 | `figcraft-cli` | `storytold/figcraft` | `v*` (the tag the `figcraft` cask is on) |
 | `solidcraft-cli` | `tangency-labs/solidcraft` | `v*` (the release stream the `solidcraft` cask tracks) |
 | `vectorcraft-cli` | `storytold/vectorcraft` | `v*` (the tag the `vectorcraft` cask is on) |
-| `wordcraft-cli` | `storytold/wordcraft` | `v*` (the tag the `wordcraft` cask is on) |
 | `shurectl` | `Humblemonk/shurectl` | `v*` (the release's universal macOS archive) |
 | `safari-ext-sponsorblock` | `ajayyy/SponsorBlock` | `<version>` (the release's `SafariExtension.zip`) |
 | `safari-ext-dearrow` | `ajayyy/DeArrow` | `<version>` (the release's `SafariExtension.zip`) |

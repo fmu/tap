@@ -32,7 +32,7 @@ on:
   workflow_dispatch:
     inputs:
       package:
-        description: "Package to bump: all, baocut, designcraft-cli, figcraft-cli, gbrain, ghidra-mcp, iqualize, jadx-headless-mcp, kuna, mesh-llm, mornye, mpv-app, multica-desktop, ntfs-3g, pared, partclone, rea, safari-ext-dearrow, safari-ext-sponsorblock, sasquatch, serena, shurectl, skippy, solidcraft-cli, unblob, vectorcraft-cli, wordcraft-cli or zed-remote-server"
+        description: "Package to bump: all, baocut, figcraft-cli, gbrain, ghidra-mcp, iqualize, jadx-headless-mcp, kuna, mesh-llm, mornye, mpv-app, multica-desktop, ntfs-3g, pared, partclone, rea, safari-ext-dearrow, safari-ext-sponsorblock, sasquatch, serena, shurectl, skippy, solidcraft-cli, unblob, vectorcraft-cli or zed-remote-server"
         required: false
         default: "all"
       tag:
@@ -95,12 +95,6 @@ jobs:
           RELEASE_TAG: ${{ inputs.tag }}
         run: python3 scripts/bump/gbrain.py | tee -a "$RUNNER_TEMP/bumped.txt"
 
-      - name: Bump designcraft-cli
-        if: github.event_name == 'schedule' || inputs.package == 'all' || inputs.package == 'designcraft-cli'
-        env:
-          RELEASE_TAG: ${{ inputs.tag }}
-        run: python3 scripts/bump/designcraft-cli.py | tee -a "$RUNNER_TEMP/bumped.txt"
-
       - name: Bump figcraft-cli
         if: github.event_name == 'schedule' || inputs.package == 'all' || inputs.package == 'figcraft-cli'
         env:
@@ -146,12 +140,6 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.tag }}
         run: python3 scripts/bump/vectorcraft-cli.py | tee -a "$RUNNER_TEMP/bumped.txt"
-
-      - name: Bump wordcraft-cli
-        if: github.event_name == 'schedule' || inputs.package == 'all' || inputs.package == 'wordcraft-cli'
-        env:
-          RELEASE_TAG: ${{ inputs.tag }}
-        run: python3 scripts/bump/wordcraft-cli.py | tee -a "$RUNNER_TEMP/bumped.txt"
 
       - name: Bump shurectl
         # Upstream's own tap builds shurectl from source; this tap pins the
