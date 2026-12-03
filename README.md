@@ -86,8 +86,9 @@ brew install --cask hopper-disassembler
 
 Rizin is the other optional integration this tap can supply
 (`brew install rizin`, then `REA_RIZIN_COMMAND`); gdb, objdump, apktool, adb,
-binwalk, tshark, WABT, sigrok, mitmdump, IDA, JEB and Cutter are detected from
-`PATH` or their own `REA_*` setting and are not dependencies of this formula.
+binwalk, tshark, WABT, sigrok, Wakaru (Linux x64), mitmdump, IDA, JEB and
+Cutter are detected from `PATH` or their own `REA_*` setting and are not
+dependencies of this formula.
 `brew install fmu/tap/rea-full` is the alternative that adds the ones Homebrew
 packages and the `rea`/`rea-agents` launchers that export their settings (see
 below); `rea doctor --json` reports the analysis engines and the agent
@@ -126,6 +127,15 @@ settings, so nothing has to be added to a shell profile:
 | capture dissection | `wireshark` (`tshark`, `capinfos`) | `REA_TSHARK_COMMAND`, `REA_CAPINFOS_COMMAND` |
 | WebAssembly | `wabt` (`wasm2wat` …) | `REA_WABT_BIN_DIRECTORY` |
 | signal decoding | `sigrok-cli` | `REA_SIGROK_COMMAND` |
+| JavaScript deobfuscation | `wakaru@1.14.0` (Linux x64 only) | `REA_WAKARU_COMMAND` |
+
+`wakaru@1.14.0` is the one conditional row: REA's Wakaru provider refuses every
+host but Linux x64 (`wakaruHostSupported` in REA's source), so only that host
+gets the dependency and the `REA_WAKARU_COMMAND` default. On macOS and Linux
+arm64 the provider reports itself unavailable, so the bundle adds nothing for
+it. The keg is pinned to 1.14.0 — the release REA's report parser is verified
+with — rather than tracking upstream's latest, because any other accepted
+release makes every recovery carry a "parser was not verified" limitation.
 
 `rea` itself brings the pinned engines (`jadx-headless-mcp@0.7.1`,
 `kuna@1.833` and `ghidra@12.1`); the standalone `ghidra-mcp` server is not a REA
@@ -1161,7 +1171,10 @@ Two things are coupled rather than independent:
 
 `ghidra@12.1` is deliberately absent from the table (see above), and
 `qwen3-embed` follows a hand-made tag of `fmu/qwen3-embed` rather than a
-GitHub release.
+GitHub release. `wakaru@1.14.0` is pinned by hand too: REA names the release its
+Wakaru report parser is verified with in documentation rather than in a version
+constant a bump script could read, so the pin moves with a human decision (and a
+new keg name), like the Ghidra one.
 
 CI also runs `python3 scripts/bump/rea.py --check`, which compares the tap's
 engine pins with the releases the pinned REA version verifies and exits non-zero

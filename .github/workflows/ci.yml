@@ -132,6 +132,7 @@ jobs:
                 fmu/tap/jadx-headless-mcp@0.7.1 \
                 fmu/tap/kuna \
                 fmu/tap/kuna@1.833 \
+                fmu/tap/wakaru@1.14.0 \
                 fmu/tap/ghidra-mcp \
                 fmu/tap/rea \
                 fmu/tap/rea-full \
@@ -220,6 +221,7 @@ jobs:
           # uses the pinned @ kegs that rea-full pulls in.
           brew install fmu/tap/kuna
           brew install fmu/tap/kuna@1.833
+          brew install fmu/tap/wakaru@1.14.0
           brew install fmu/tap/jadx-headless-mcp
           brew install fmu/tap/jadx-headless-mcp@0.7.1
           brew install fmu/tap/ghidra-mcp
@@ -284,6 +286,7 @@ jobs:
             brew test fmu/tap/safari-ext-dearrow
             brew test fmu/tap/kuna
             brew test fmu/tap/kuna@1.833
+            brew test fmu/tap/wakaru@1.14.0
             brew test fmu/tap/jadx-headless-mcp
             brew test fmu/tap/jadx-headless-mcp@0.7.1
             brew test fmu/tap/ghidra-mcp

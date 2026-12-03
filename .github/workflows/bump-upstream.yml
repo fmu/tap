@@ -23,7 +23,10 @@ name: bump upstream
 # release for extensions built against that exact version, so it is bumped by
 # hand together with the tooling that depends on it. `scripts/bump/rea.py`
 # fails the run when REA starts verifying a different Ghidra release instead of
-# silently publishing a tap whose packages disagree.
+# silently publishing a tap whose packages disagree. Formula/wakaru@1.14.0.rb is
+# absent for the same reason: REA names the Wakaru release its report parser is
+# verified with in documentation, not in a constant a script can read, so the
+# pin is a human decision (and a renamed keg).
 on:
   schedule:
     # Upstream releases at its own pace; a cheap API poll every 30 minutes is

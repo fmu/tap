@@ -14,6 +14,7 @@
 #   unblob      unblob       REA_UNBLOB_COMMAND (firmware extraction)
 #   WABT        wabt 1.0.42  REA_WABT_BIN_DIRECTORY (absolute directory)
 #   sigrok      sigrok-cli   REA_SIGROK_COMMAND
+#   Wakaru      wakaru@1.14.0 REA_WAKARU_COMMAND (Linux x64 host only)
 #   adb         android-platform-tools cask
 #                            REA_ADB_PATH (Android Device Bridge)
 #
@@ -21,6 +22,12 @@
 # on (`ghidra@12.1`, `kuna@1.833`, `jadx-headless-mcp@0.7.1`) and at the
 # openjdk@21 they are verified with. `brew info rea` documents the same
 # settings for the unconfigured CLI.
+#
+# Wakaru is the one conditional integration: REA's Wakaru provider refuses every
+# host but Linux x64 (`wakaruHostSupported`), so the dependency and the
+# REA_WAKARU_COMMAND default exist only there. On macOS and Linux arm64 the
+# provider reports itself unavailable whatever is installed, so the bundle adds
+# nothing for it and a baked setting would point at a tool REA will not run.
 #
 # adb is the one setting that comes from a cask: a formula cannot depend on one
 # (Homebrew rejects `depends_on cask:` with "Unsupported special dependency"),
@@ -74,7 +81,11 @@ class ReaFull < Formula
   # Revision 3 adds the guarded REA_ADB_PATH default, which changes what the
   # keg installs (a launcher that sets one more setting) without changing the
   # packaged release.
-  revision 3
+  # Revision 4 added a hermes-decomp dependency REA cannot use and was
+  # withdrawn; revision 5 adds the Linux x64 Wakaru integration (dependency plus
+  # REA_WAKARU_COMMAND), which changes what the launcher installs on that host,
+  # so `brew upgrade` regenerates it (AGENTS.md).
+  revision 5
 
   depends_on "apktool"
   depends_on "binwalk"
@@ -88,6 +99,12 @@ class ReaFull < Formula
   depends_on "unblob"
   depends_on "wabt"
   depends_on "wireshark"
+
+  on_linux do
+    # REA runs Wakaru only on Linux x64; see the note above and the launcher
+    # setting below.
+    depends_on "wakaru@1.14.0" if Hardware::CPU.intel?
+  end
 
   def install
     prefix.install_metafiles
@@ -114,6 +131,12 @@ class ReaFull < Formula
       "REA_UNBLOB_COMMAND"     => formula_opt_bin("unblob")/"unblob",
       "REA_WABT_BIN_DIRECTORY" => formula_opt_bin("wabt"),
     }
+    # REA's Wakaru provider is Linux x64 only, so the setting is added there and
+    # nowhere else: elsewhere REA reports the provider unavailable anyway.
+    if OS.linux? && Hardware::CPU.intel?
+      settings["REA_WAKARU_COMMAND"] = formula_opt_bin("wakaru@1.14.0")/"wakaru"
+    end
+
     # The Ghidra bridge is verified with the openjdk@21 that ghidra@12.1
     # brings, and the JADX bridge needs a full JDK, which that release is.
     java_home = Language::Java.java_home("21")
@@ -216,6 +239,10 @@ class ReaFull < Formula
       clients it configures inherit the same settings. An REA_* variable that
       is already exported overrides the launcher's default.
 
+      REA's Wakaru provider runs on Linux x64 only, so only that host gets the
+      pinned `wakaru@1.14.0` keg and a REA_WAKARU_COMMAND default. Elsewhere the
+      provider reports itself unavailable, whatever is installed.
+
       This formula is an alternative to the plain `rea` formula, not an
       addition: both provide `bin/rea` and `bin/rea-agents`, and installing one
       after the other replaces those commands (Homebrew reports the overwritten
@@ -278,6 +305,15 @@ class ReaFull < Formula
     # found". The launcher has to drop that redirect before importing the CLI;
     # `--version` above never compiles a helper, so assert the generated code.
     assert_includes launcher, '["DEVELOPER_DIR", "SDKROOT"]'
+
+    # REA's Wakaru provider runs on Linux x64 only: the launcher must set it
+    # exactly on that host and leave it unset where REA refuses the provider.
+    if OS.linux? && Hardware::CPU.intel?
+      assert_includes launcher, "REA_WAKARU_COMMAND"
+      assert_path_exists formula_opt_bin("wakaru@1.14.0")/"wakaru"
+    else
+      refute_includes launcher, "REA_WAKARU_COMMAND"
+    end
 
     assert_path_exists formula_opt_bin("rizin")/"rizin"
     assert_path_exists formula_opt_bin("gdb")/"gdb"
