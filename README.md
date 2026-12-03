@@ -19,6 +19,7 @@ derives the URL from the tap name:
 ```bash
 brew install fmu/tap/rea          # the reverse-engineering MCP server and CLI
 brew install fmu/tap/rea-full     # REA preconfigured with every packaged integration
+brew install fmu/tap/hermes-decomp  # Hermes bytecode (React Native) decompiler and MCP server
 brew install fmu/tap/unblob       # firmware extractor (binwalk, 7z, unar, ...)
 brew install fmu/tap/skippy        # standalone model-serving CLI (Apple silicon)
 brew install fmu/tap/mesh-llm      # distributed LLM mesh runtime (Apple silicon)
@@ -31,7 +32,6 @@ brew install fmu/tap/serena-jetbrains  # serena with the paid JetBrains plugin b
 brew install fmu/tap/gbrain fmu/tap/qwen3-embed
 brew install fmu/tap/figcraft-cli  # the headless FigCraft engine (matches the app cask)
 brew install fmu/tap/solidcraft-cli  # the headless SolidCraft engine (same stream as the app cask)
-brew install fmu/tap/vectorcraft-cli  # the headless VectorCraft engine (matches the app cask)
 brew install fmu/tap/shurectl      # terminal UI for Shure USB mics and audio interfaces
 brew install fmu/tap/zed-remote-server  # the server Zed runs on a remote development host
 brew install fmu/tap/safari-ext-sponsorblock  # SponsorBlock for Safari, built from the release asset
@@ -127,6 +127,11 @@ settings, so nothing has to be added to a shell profile:
 | WebAssembly | `wabt` (`wasm2wat` …) | `REA_WABT_BIN_DIRECTORY` |
 | signal decoding | `sigrok-cli` | `REA_SIGROK_COMMAND` |
 
+`rea-full` also depends on `hermes-decomp` (see [below](#hermes-decomp)).
+React Native apps ship their JavaScript as Hermes bytecode, and REA has no
+provider for it, so there is no setting to put in the table: the decompiler and
+its `hermes-mcp` server are simply on `PATH`, next to the configured CLI.
+
 `rea` itself brings the pinned engines (`jadx-headless-mcp@0.7.1`,
 `kuna@1.833` and `ghidra@12.1`); the standalone `ghidra-mcp` server is not a REA
 provider, so it is not part of the bundle. The launcher supplies their settings
@@ -196,6 +201,36 @@ export REA_WABT_BIN_DIRECTORY="$(brew --prefix wabt)/bin"
 
 `rea-full` is pinned with `rea` by `scripts/bump/rea.py`, so the launcher and
 the CLI cannot drift apart.
+
+### hermes-decomp
+
+[hermes-decomp](https://github.com/SymbioticSec/hermes-decomp) decompiles what
+React Native apps actually ship: `.hbc` bundles of Hermes bytecode (HBC 40-99),
+the format the Hermes engine compiles JavaScript to. A native decompiler sees
+the `libhermes.so` engine but not the bundle, and REA's JavaScript reader does
+not read bytecode, so this is the missing step between an app's assets and
+readable code. The release archives also carry `hermes-mcp`, the same toolkit as
+an MCP server:
+
+```bash
+brew install fmu/tap/hermes-decomp
+hermes-decomp info index.android.bundle              # version, function and string counts
+hermes-decomp modules index.android.bundle           # Metro modules in the bundle
+hermes-decomp decompile index.android.bundle -o out.js
+hermes-decomp xref index.android.bundle --query "loginWithToken"
+hermes-mcp --version
+```
+
+Upstream publishes one self-contained archive per platform — macOS arm64, Linux
+arm64 and x86_64 — each with both binaries, so the formula installs them
+directly and needs no Rust toolchain. Decompiled JavaScript is a reconstruction
+rather than the original source, and the write commands (`patch-string`, `asm`,
+`inject-stub`, …) patch bytecode instead of recompiling the decompiled output.
+There is no macOS x86_64 archive, so an Intel Mac cannot install the formula; on
+Linux both architectures are covered. `rea-full` depends on it because REA has
+no Hermes bytecode provider yet
+([morluto/rea#7038](https://github.com/morluto/rea/issues/7038)), and the
+scheduled bump follows upstream's releases like the other tap formulae.
 
 ### unblob
 
@@ -698,36 +733,6 @@ and universal (arm64 and x86_64). Upstream ships no Linux CLI binary, so the
 formula is macOS-only; the archive's deprecated `solvecraft-cli` alias is not
 installed.
 
-### vectorcraft-cli
-
-The headless half of [VectorCraft](https://getartcraft.com/apps/vectorcraft),
-the vector editor that is the `vectorcraft` cask in homebrew-cask. Upstream
-publishes the CLI as a self-contained universal macOS binary next to the app's
-own artifacts, so the formula installs that release asset instead of compiling
-the engine with Rust: `brew install` and `brew upgrade` download it rather than
-spending several minutes in `cargo install`. It runs the app's own document,
-rendering and export engine without a window:
-
-```bash
-brew install fmu/tap/vectorcraft-cli
-vectorcraft-cli --version
-vectorcraft-cli commands shape.rectangle               # the command catalogue, as JSON
-vectorcraft-cli info artwork.svg                       # document summary as JSON
-vectorcraft-cli convert artwork.svg artwork.pdf        # re-export in another format
-vectorcraft-cli run --cmd file.new --cmd shape.rectangle --export page.svg
-vectorcraft-cli mcp                                    # MCP server over stdio
-```
-
-The CLI and the app are built from one upstream tag: the formula was added at
-`0.20.0`, the version the `vectorcraft` cask is on, and the scheduled bump moves
-it to the latest upstream release — the same release homebrew-cask's autobump
-puts the app on. The release binary is Developer ID signed, notarized and
-universal (arm64 and x86_64), and unlike a source build it embeds the optional
-extra fonts from
-[`storytold/craft-fonts`](https://github.com/storytold/craft-fonts), so
-non-Latin text is set in its intended faces instead of falling back to system
-fonts. Upstream ships no Linux CLI binary, so the formula is macOS-only.
-
 ### shurectl
 
 [shurectl](https://github.com/Humblemonk/shurectl) is a terminal UI for Shure
@@ -1117,6 +1122,7 @@ everything.
 | `rea` (+ `rea-full`, `jadx-headless-mcp@<REA pin>`, `kuna@<REA pin>`) | `morluto/rea` | `rea-agents-<version>` |
 | `jadx-headless-mcp` (latest; REA uses `jadx-headless-mcp@<REA pin>`) | `1013503897/jadx-headless-mcp` | `v*` |
 | `kuna` (latest; REA uses `kuna@<REA pin>`) | `Noelo-Lab/kuna` | `v*` |
+| `hermes-decomp` | `SymbioticSec/hermes-decomp` | `v*` (one archive per platform) |
 | `unblob` | `onekey-sec/unblob` | PyPI `unblob` release (wheels) |
 | `sasquatch` | `onekey-sec/sasquatch` | `sasquatch-v*` |
 | `serena` (+ `serena-full`, `serena-jetbrains`) | `oraios/serena` | `v*` (Python resources from the tag's `uv.lock`) |
@@ -1128,7 +1134,6 @@ everything.
 | `gbrain` | `garrytan/gbrain` | `v*` |
 | `figcraft-cli` | `storytold/figcraft` | `v*` (the tag the `figcraft` cask is on) |
 | `solidcraft-cli` | `tangency-labs/solidcraft` | `v*` (the release stream the `solidcraft` cask tracks) |
-| `vectorcraft-cli` | `storytold/vectorcraft` | `v*` (the tag the `vectorcraft` cask is on) |
 | `shurectl` | `Humblemonk/shurectl` | `v*` (the release's universal macOS archive) |
 | `safari-ext-sponsorblock` | `ajayyy/SponsorBlock` | `<version>` (the release's `SafariExtension.zip`) |
 | `safari-ext-dearrow` | `ajayyy/DeArrow` | `<version>` (the release's `SafariExtension.zip`) |

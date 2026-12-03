@@ -119,10 +119,10 @@ jobs:
           if [ "$FULL" = "true" ]; then
               brew audit --strict \
                 fmu/tap/gbrain \
+                fmu/tap/hermes-decomp \
                 fmu/tap/qwen3-embed \
                 fmu/tap/figcraft-cli \
                 fmu/tap/solidcraft-cli \
-                fmu/tap/vectorcraft-cli \
                 fmu/tap/shurectl \
                 fmu/tap/safari-ext-sponsorblock \
                 fmu/tap/safari-ext-dearrow \
@@ -175,9 +175,9 @@ jobs:
           if [ "$FULL" = "true" ]; then
             brew install fmu/tap/qwen3-embed
             brew install fmu/tap/gbrain
+            brew install fmu/tap/hermes-decomp
             brew install fmu/tap/figcraft-cli
             brew install fmu/tap/solidcraft-cli
-            brew install fmu/tap/vectorcraft-cli
             brew install fmu/tap/shurectl
             brew install fmu/tap/safari-ext-sponsorblock
             brew install fmu/tap/safari-ext-dearrow
@@ -276,9 +276,9 @@ jobs:
           if [ "$FULL" = "true" ]; then
             brew test fmu/tap/qwen3-embed
             brew test fmu/tap/gbrain
+            brew test fmu/tap/hermes-decomp
             brew test fmu/tap/figcraft-cli
             brew test fmu/tap/solidcraft-cli
-            brew test fmu/tap/vectorcraft-cli
             brew test fmu/tap/shurectl
             brew test fmu/tap/safari-ext-sponsorblock
             brew test fmu/tap/safari-ext-dearrow
@@ -383,6 +383,10 @@ jobs:
               ):
                   assert setting in text, f"{launcher} does not set {setting}"
           PY
+          # rea-full also pulls hermes-decomp, which has no REA_* setting to
+          # check: assert the dependency is installed and both binaries run.
+          hermes-decomp versions >/dev/null
+          hermes-mcp --version
       - name: Check Mornye's extension registry default
         if: steps.scope.outputs.full == 'true' || steps.scope.outputs.check_mornye == 'true'
         run: |
