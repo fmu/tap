@@ -119,6 +119,7 @@ jobs:
           if [ "$FULL" = "true" ]; then
               brew audit --strict \
                 fmu/tap/gbrain \
+                fmu/tap/prlimit-shim \
                 fmu/tap/hermes-decomp \
                 fmu/tap/qwen3-embed \
                 fmu/tap/figcraft-cli \
@@ -176,6 +177,7 @@ jobs:
           if [ "$FULL" = "true" ]; then
             brew install fmu/tap/qwen3-embed
             brew install fmu/tap/gbrain
+            brew install fmu/tap/prlimit-shim
             brew install fmu/tap/hermes-decomp
             brew install fmu/tap/figcraft-cli
             brew install fmu/tap/solidcraft-cli
@@ -278,6 +280,7 @@ jobs:
           if [ "$FULL" = "true" ]; then
             brew test fmu/tap/qwen3-embed
             brew test fmu/tap/gbrain
+            brew test fmu/tap/prlimit-shim
             brew test fmu/tap/hermes-decomp
             brew test fmu/tap/figcraft-cli
             brew test fmu/tap/solidcraft-cli
@@ -382,6 +385,8 @@ jobs:
                   "REA_TSHARK_COMMAND",
                   "REA_UNBLOB_COMMAND",
                   "REA_WABT_BIN_DIRECTORY",
+                  "REA_WAKARU_COMMAND",
+                  "REA_JAVASCRIPT_PRLIMIT_COMMAND",
                   "JAVA_HOME",
               ):
                   assert setting in text, f"{launcher} does not set {setting}"

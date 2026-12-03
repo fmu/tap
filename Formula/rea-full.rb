@@ -14,7 +14,7 @@
 #   unblob      unblob       REA_UNBLOB_COMMAND (firmware extraction)
 #   WABT        wabt 1.0.42  REA_WABT_BIN_DIRECTORY (absolute directory)
 #   sigrok      sigrok-cli   REA_SIGROK_COMMAND
-#   Wakaru      wakaru@1.14.0 REA_WAKARU_COMMAND (Linux x64 host only)
+#   Wakaru      wakaru@1.14.0 REA_WAKARU_COMMAND (Linux x64, macOS arm64)
 #   adb         android-platform-tools cask
 #                            REA_ADB_PATH (Android Device Bridge)
 #
@@ -23,11 +23,12 @@
 # openjdk@21 they are verified with. `brew info rea` documents the same
 # settings for the unconfigured CLI.
 #
-# Wakaru is the one conditional integration: REA's Wakaru provider refuses every
-# host but Linux x64 (`wakaruHostSupported`), so the dependency and the
-# REA_WAKARU_COMMAND default exist only there. On macOS and Linux arm64 the
-# provider reports itself unavailable whatever is installed, so the bundle adds
-# nothing for it and a baked setting would point at a tool REA will not run.
+# Wakaru is the one conditional integration. REA runs it on Linux x64 natively;
+# on macOS arm64 it runs through the host-gate relaxation Formula/rea.rb applies
+# plus Formula/prlimit-shim.rb, because Darwin has no util-linux prlimit and
+# REA's provider would otherwise refuse the host. The dependency and the two
+# settings exist exactly on those hosts; on Intel Macs and Linux arm64 the
+# provider stays unavailable and the bundle adds nothing for it.
 #
 # adb is the one setting that comes from a cask: a formula cannot depend on one
 # (Homebrew rejects `depends_on cask:` with "Unsupported special dependency"),
@@ -85,7 +86,10 @@ class ReaFull < Formula
   # withdrawn; revision 5 adds the Linux x64 Wakaru integration (dependency plus
   # REA_WAKARU_COMMAND), which changes what the launcher installs on that host,
   # so `brew upgrade` regenerates it (AGENTS.md).
-  revision 5
+  # Revision 6 enables the same lane on macOS arm64: wakaru@1.14.0 plus
+  # prlimit-shim, whose path the launcher exports as
+  # REA_JAVASCRIPT_PRLIMIT_COMMAND.
+  revision 6
 
   depends_on "apktool"
   depends_on "binwalk"
@@ -100,9 +104,19 @@ class ReaFull < Formula
   depends_on "wabt"
   depends_on "wireshark"
 
+  on_macos do
+    on_arm do
+      # REA's Wakaru lane runs on macOS arm64 through prlimit-shim and the host
+      # gate Formula/rea.rb relaxes; neither is needed on an Intel Mac, which
+      # has no Wakaru build to run.
+      depends_on "prlimit-shim"
+      depends_on "wakaru@1.14.0"
+    end
+  end
+
   on_linux do
-    # REA runs Wakaru only on Linux x64; see the note above and the launcher
-    # setting below.
+    # REA runs Wakaru natively on Linux x64 only; see the note above and the
+    # launcher setting below.
     depends_on "wakaru@1.14.0" if Hardware::CPU.intel?
   end
 
@@ -131,9 +145,13 @@ class ReaFull < Formula
       "REA_UNBLOB_COMMAND"     => formula_opt_bin("unblob")/"unblob",
       "REA_WABT_BIN_DIRECTORY" => formula_opt_bin("wabt"),
     }
-    # REA's Wakaru provider is Linux x64 only, so the setting is added there and
-    # nowhere else: elsewhere REA reports the provider unavailable anyway.
-    if OS.linux? && Hardware::CPU.intel?
+    # REA's Wakaru provider runs on Linux x64 natively and on macOS arm64
+    # through the patched host gate and prlimit-shim; every other host reports
+    # the provider unavailable, so no setting is added there.
+    if OS.mac? && Hardware::CPU.arm?
+      settings["REA_WAKARU_COMMAND"] = formula_opt_bin("wakaru@1.14.0")/"wakaru"
+      settings["REA_JAVASCRIPT_PRLIMIT_COMMAND"] = formula_opt_bin("prlimit-shim")/"prlimit-shim"
+    elsif OS.linux? && Hardware::CPU.intel?
       settings["REA_WAKARU_COMMAND"] = formula_opt_bin("wakaru@1.14.0")/"wakaru"
     end
 
@@ -239,9 +257,11 @@ class ReaFull < Formula
       clients it configures inherit the same settings. An REA_* variable that
       is already exported overrides the launcher's default.
 
-      REA's Wakaru provider runs on Linux x64 only, so only that host gets the
-      pinned `wakaru@1.14.0` keg and a REA_WAKARU_COMMAND default. Elsewhere the
-      provider reports itself unavailable, whatever is installed.
+      REA's Wakaru provider runs natively on Linux x64. On macOS arm64 this
+      formula also wires it: the pinned `wakaru@1.14.0` keg, the `prlimit-shim`
+      limiter (Darwin has no util-linux prlimit), REA_JAVASCRIPT_PRLIMIT_COMMAND,
+      and the host gate Formula/rea.rb relaxes. Elsewhere the provider reports
+      itself unavailable, whatever is installed.
 
       This formula is an alternative to the plain `rea` formula, not an
       addition: both provide `bin/rea` and `bin/rea-agents`, and installing one
@@ -306,10 +326,17 @@ class ReaFull < Formula
     # `--version` above never compiles a helper, so assert the generated code.
     assert_includes launcher, '["DEVELOPER_DIR", "SDKROOT"]'
 
-    # REA's Wakaru provider runs on Linux x64 only: the launcher must set it
-    # exactly on that host and leave it unset where REA refuses the provider.
-    if OS.linux? && Hardware::CPU.intel?
+    # REA's Wakaru lane runs on Linux x64 natively and on macOS arm64 through
+    # prlimit-shim and the patched host gate: assert the settings (and the
+    # extra limiter) exist exactly on those hosts and nowhere else.
+    if OS.mac? && Hardware::CPU.arm?
       assert_includes launcher, "REA_WAKARU_COMMAND"
+      assert_includes launcher, "REA_JAVASCRIPT_PRLIMIT_COMMAND"
+      assert_path_exists formula_opt_bin("wakaru@1.14.0")/"wakaru"
+      assert_path_exists formula_opt_bin("prlimit-shim")/"prlimit-shim"
+    elsif OS.linux? && Hardware::CPU.intel?
+      assert_includes launcher, "REA_WAKARU_COMMAND"
+      refute_includes launcher, "REA_JAVASCRIPT_PRLIMIT_COMMAND"
       assert_path_exists formula_opt_bin("wakaru@1.14.0")/"wakaru"
     else
       refute_includes launcher, "REA_WAKARU_COMMAND"

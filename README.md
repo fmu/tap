@@ -78,6 +78,13 @@ export REA_KUNA_COMMAND="$(brew --prefix kuna@1.833)/bin/kuna"
 export REA_JADX_MCP_JAR="$(brew --prefix jadx-headless-mcp@0.7.1)/libexec/jadx-headless-mcp.jar"
 ```
 
+The tap patches one predicate of that artifact: REA's Wakaru provider is gated
+to Linux x64 (`wakaruHostSupported`), so `install` relaxes it to accept darwin
+arm64 as well, because the engine ships a darwin build and
+[`prlimit-shim`](#prlimit-shim) supplies the limiter Darwin lacks. The patch
+touches only the three bundles that carry the predicate, the install fails if
+the line moves, and nothing else in the published package is modified.
+
 Hopper is an optional provider and ships as a cask in homebrew-cask:
 
 ```bash
@@ -86,8 +93,8 @@ brew install --cask hopper-disassembler
 
 Rizin is the other optional integration this tap can supply
 (`brew install rizin`, then `REA_RIZIN_COMMAND`); gdb, objdump, apktool, adb,
-binwalk, tshark, WABT, sigrok, Wakaru (Linux x64), mitmdump, IDA, JEB and
-Cutter are detected from `PATH` or their own `REA_*` setting and are not
+binwalk, tshark, WABT, sigrok, Wakaru (Linux x64, macOS arm64), mitmdump, IDA,
+JEB and Cutter are detected from `PATH` or their own `REA_*` setting and are not
 dependencies of this formula.
 `brew install fmu/tap/rea-full` is the alternative that adds the ones Homebrew
 packages and the `rea`/`rea-agents` launchers that export their settings (see
@@ -127,15 +134,18 @@ settings, so nothing has to be added to a shell profile:
 | capture dissection | `wireshark` (`tshark`, `capinfos`) | `REA_TSHARK_COMMAND`, `REA_CAPINFOS_COMMAND` |
 | WebAssembly | `wabt` (`wasm2wat` …) | `REA_WABT_BIN_DIRECTORY` |
 | signal decoding | `sigrok-cli` | `REA_SIGROK_COMMAND` |
-| JavaScript deobfuscation | `wakaru@1.14.0` (Linux x64 only) | `REA_WAKARU_COMMAND` |
+| JavaScript deobfuscation | `wakaru@1.14.0` (Linux x64, macOS arm64) | `REA_WAKARU_COMMAND`, `REA_JAVASCRIPT_PRLIMIT_COMMAND` |
 
-`wakaru@1.14.0` is the one conditional row: REA's Wakaru provider refuses every
-host but Linux x64 (`wakaruHostSupported` in REA's source), so only that host
-gets the dependency and the `REA_WAKARU_COMMAND` default. On macOS and Linux
-arm64 the provider reports itself unavailable, so the bundle adds nothing for
-it. The keg is pinned to 1.14.0 — the release REA's report parser is verified
-with — rather than tracking upstream's latest, because any other accepted
-release makes every recovery carry a "parser was not verified" limitation.
+`wakaru@1.14.0` is the one conditional row. REA runs the provider natively on
+Linux x64; on macOS arm64 the bundle adds `wakaru@1.14.0` plus
+[`prlimit-shim`](#prlimit-shim) and exports both settings, because Darwin has no
+util-linux `prlimit` and REA's host gate has to be relaxed (see above). Linux
+arm64 has a Wakaru build but REA's provider is x64-only, and an Intel Mac has
+neither the build nor the provider, so those hosts get neither dependency. The
+keg is pinned to 1.14.0 —
+the release REA's report parser is verified with — rather than tracking
+upstream's latest, because any other accepted release makes every recovery carry
+a "parser was not verified" limitation.
 
 `rea` itself brings the pinned engines (`jadx-headless-mcp@0.7.1`,
 `kuna@1.833` and `ghidra@12.1`); the standalone `ghidra-mcp` server is not a REA
@@ -238,6 +248,28 @@ standalone package rather than part of the `rea-full` bundle: install it next to
 REA when a React Native target shows up, and register `hermes-mcp` with the agent
 when you want the toolkit as MCP tools. The scheduled bump follows upstream's
 releases like the other tap formulae.
+
+### prlimit-shim
+
+Darwin has no util-linux `prlimit`, and REA launches its external parsers under
+one, passing soft and hard ceilings with `--as`, `--fsize`, `--cpu` and
+`--core`. `prlimit-shim` supplies that interface: it applies the limits with
+`ulimit` and `exec`s the command, so exit status, signals and process-group
+behaviour stay the command's own. It exists for the Wakaru lane, which
+[the `rea` formula](#rea) patches to run on macOS arm64, and `rea-full` exports
+it as `REA_JAVASCRIPT_PRLIMIT_COMMAND` there.
+
+```bash
+brew install fmu/tap/prlimit-shim
+prlimit-shim --fsize=67108864:67108864 --cpu=30:30 -- your-engine
+```
+
+RLIMIT_AS cannot be set on Darwin (`setrlimit` returns EINVAL), so `--as` is
+accepted and reported on stderr but not enforced; the file-size and CPU ceilings
+that bound a parser's output and runtime are enforced. The script is maintained
+in this repository as [`tools/prlimit-shim`](tools/prlimit-shim), and the
+formula pins its checksum, so editing it without bumping the formula fails the
+install instead of shipping unreviewed bytes.
 
 ### unblob
 
@@ -1174,7 +1206,8 @@ Two things are coupled rather than independent:
 GitHub release. `wakaru@1.14.0` is pinned by hand too: REA names the release its
 Wakaru report parser is verified with in documentation rather than in a version
 constant a bump script could read, so the pin moves with a human decision (and a
-new keg name), like the Ghidra one.
+new keg name), like the Ghidra one. `prlimit-shim` has no upstream release at
+all: its script lives in `tools/`, and the formula pins the script's checksum.
 
 CI also runs `python3 scripts/bump/rea.py --check`, which compares the tap's
 engine pins with the releases the pinned REA version verifies and exits non-zero

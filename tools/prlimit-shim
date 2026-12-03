@@ -1,0 +1,119 @@
+#!/bin/bash
+# prlimit-shim: a util-linux prlimit(1) subset for hosts that have no prlimit.
+#
+# REA launches external parsers through prlimit, passing soft and hard ceilings
+# together and ending the option list with "--", for example:
+#
+#   prlimit --as=1073741824:1073741824 --fsize=67108864:67108864 \
+#           --cpu=30:30 --core=0:0 -- /path/to/engine args...
+#
+# This shim accepts the options REA uses (and the other scalar limits prlimit
+# defines), applies them to itself with ulimit(1), then execs the command, so
+# the shim process becomes the command: exit status, signals and process-group
+# behaviour are the command's own, exactly as with prlimit.
+#
+# Fidelity notes for Darwin, where this package is used:
+#   * RLIMIT_AS cannot be set (setrlimit returns EINVAL), so --as is accepted
+#     and reported on stderr but not enforced. --fsize and --cpu, the limits
+#     that bound an external parser's output and runtime, are enforced.
+#   * bash and the kernel here account file size and core dumps in 1024-byte
+#     blocks, so byte values are divided by 1024.
+#   * The kernel requires soft <= hard at every step, so the soft limit is
+#     lowered before the hard one; a hard-only ceiling below an unlimited soft
+#     limit would be rejected otherwise.
+set -u
+
+VERSION="0.1.0"
+
+usage() {
+  cat <<'EOS'
+usage: prlimit-shim [options] [--] command [argument...]
+
+Apply util-linux prlimit-style resource limits, then exec the command.
+
+Resource options (value is SOFT or SOFT:HARD; bytes for size limits, seconds
+for --cpu):
+  --as=       address space (accepted on Darwin, not enforceable there)
+  --fsize=    maximum file size
+  --core=     core file size
+  --cpu=      CPU time
+  --data=     data segment size
+  --stack=    stack size
+  --rss=      resident set size
+  --memlock=  locked memory
+  --nofile=   open file descriptors
+  --nproc=    processes
+  --help      show this help
+  --version   show the shim version
+EOS
+}
+
+if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+  usage
+  exit 0
+fi
+if [ "${1:-}" = "--version" ] || [ "${1:-}" = "-V" ]; then
+  echo "prlimit-shim $VERSION"
+  exit 0
+fi
+
+declare -a specs=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --) shift; break ;;
+    --as=*|--fsize=*|--core=*|--cpu=*|--data=*|--stack=*|--rss=*|--memlock=*|--nofile=*|--nproc=*)
+      specs+=("$1"); shift ;;
+    *) echo "prlimit-shim: unsupported option: $1" >&2; usage >&2; exit 1 ;;
+  esac
+done
+if [ $# -eq 0 ]; then
+  echo "prlimit-shim: no command given" >&2
+  usage >&2
+  exit 1
+fi
+
+to_units() { # $1=value $2=divisor
+  if [ "$1" = unlimited ]; then
+    echo unlimited
+  else
+    echo $(( $1 / $2 ))
+  fi
+}
+
+set_limit() { # $1=ulimit flag $2=soft $3=hard
+  local flag=$1 soft=$2 hard=$3
+  if [ "$soft" != - ]; then
+    ulimit -S "$flag" "$soft" 2>/dev/null ||
+      { echo "prlimit-shim: cannot set soft $flag=$soft" >&2; exit 1; }
+  fi
+  if [ "$hard" != - ]; then
+    ulimit -H "$flag" "$hard" 2>/dev/null ||
+      { echo "prlimit-shim: cannot set hard $flag=$hard" >&2; exit 1; }
+  fi
+}
+
+for spec in ${specs[@]+"${specs[@]}"}; do
+  name=${spec%%=*}
+  value=${spec#*=}
+  soft=${value%%:*}
+  hard=${value#*:}
+  [ "$soft" = "$value" ] && hard=-
+  [ -z "$soft" ] && soft=-
+  [ -z "$hard" ] && hard=-
+  case "$name" in
+    --as)
+      echo "prlimit-shim: warning: RLIMIT_AS is not enforceable on this host; --as ignored" >&2
+      ;;
+    --fsize)  set_limit -f "$(to_units "$soft" 1024)" "$(to_units "$hard" 1024)" ;;
+    --core)   set_limit -c "$(to_units "$soft" 1024)" "$(to_units "$hard" 1024)" ;;
+    --cpu)    set_limit -t "$soft" "$hard" ;;
+    --data)   set_limit -d "$(to_units "$soft" 1024)" "$(to_units "$hard" 1024)" ;;
+    --stack)  set_limit -s "$(to_units "$soft" 1024)" "$(to_units "$hard" 1024)" ;;
+    --rss)    set_limit -m "$(to_units "$soft" 1024)" "$(to_units "$hard" 1024)" ;;
+    --memlock) set_limit -l "$(to_units "$soft" 1024)" "$(to_units "$hard" 1024)" ;;
+    --nofile) set_limit -n "$soft" "$hard" ;;
+    --nproc)  set_limit -u "$soft" "$hard" ;;
+  esac
+done
+
+exec "$@"
