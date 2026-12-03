@@ -383,10 +383,6 @@ jobs:
               ):
                   assert setting in text, f"{launcher} does not set {setting}"
           PY
-          # rea-full also pulls hermes-decomp, which has no REA_* setting to
-          # check: assert the dependency is installed and both binaries run.
-          hermes-decomp versions >/dev/null
-          hermes-mcp --version
       - name: Check Mornye's extension registry default
         if: steps.scope.outputs.full == 'true' || steps.scope.outputs.check_mornye == 'true'
         run: |

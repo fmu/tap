@@ -127,11 +127,6 @@ settings, so nothing has to be added to a shell profile:
 | WebAssembly | `wabt` (`wasm2wat` …) | `REA_WABT_BIN_DIRECTORY` |
 | signal decoding | `sigrok-cli` | `REA_SIGROK_COMMAND` |
 
-`rea-full` also depends on `hermes-decomp` (see [below](#hermes-decomp)).
-React Native apps ship their JavaScript as Hermes bytecode, and REA has no
-provider for it, so there is no setting to put in the table: the decompiler and
-its `hermes-mcp` server are simply on `PATH`, next to the configured CLI.
-
 `rea` itself brings the pinned engines (`jadx-headless-mcp@0.7.1`,
 `kuna@1.833` and `ghidra@12.1`); the standalone `ghidra-mcp` server is not a REA
 provider, so it is not part of the bundle. The launcher supplies their settings
@@ -227,10 +222,12 @@ directly and needs no Rust toolchain. Decompiled JavaScript is a reconstruction
 rather than the original source, and the write commands (`patch-string`, `asm`,
 `inject-stub`, …) patch bytecode instead of recompiling the decompiled output.
 There is no macOS x86_64 archive, so an Intel Mac cannot install the formula; on
-Linux both architectures are covered. `rea-full` depends on it because REA has
-no Hermes bytecode provider yet
-([morluto/rea#7038](https://github.com/morluto/rea/issues/7038)), and the
-scheduled bump follows upstream's releases like the other tap formulae.
+Linux both architectures are covered. REA has no Hermes bytecode provider yet
+([morluto/rea#7038](https://github.com/morluto/rea/issues/7038)), so this is a
+standalone package rather than part of the `rea-full` bundle: install it next to
+REA when a React Native target shows up, and register `hermes-mcp` with the agent
+when you want the toolkit as MCP tools. The scheduled bump follows upstream's
+releases like the other tap formulae.
 
 ### unblob
 

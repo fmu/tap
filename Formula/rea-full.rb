@@ -22,13 +22,6 @@
 # openjdk@21 they are verified with. `brew info rea` documents the same
 # settings for the unconfigured CLI.
 #
-# hermes-decomp is the one dependency that is not a REA provider. React Native
-# apps ship their JavaScript as Hermes bytecode (`.hbc`), and REA has no
-# provider for it (morluto/rea#7038), so there is no setting to wire: the
-# dependency puts `hermes-decomp` and its `hermes-mcp` server on PATH for the
-# agent to drive directly, and having it here is what makes the bundle cover
-# that target without a second `brew install`.
-#
 # adb is the one setting that comes from a cask: a formula cannot depend on one
 # (Homebrew rejects `depends_on cask:` with "Unsupported special dependency"),
 # so the launcher applies REA_ADB_PATH only while the cask's linked `adb` is
@@ -81,10 +74,7 @@ class ReaFull < Formula
   # Revision 3 adds the guarded REA_ADB_PATH default, which changes what the
   # keg installs (a launcher that sets one more setting) without changing the
   # packaged release.
-  # Revision 4 adds the hermes-decomp dependency and the caveat that names it,
-  # so `brew upgrade` pulls the Hermes bytecode decompiler into existing kegs
-  # instead of only into fresh installs (AGENTS.md).
-  revision 4
+  revision 3
 
   depends_on "apktool"
   depends_on "binwalk"
@@ -93,9 +83,6 @@ class ReaFull < Formula
   # then refuse to resolve.
   depends_on "fmu/tap/rea"
   depends_on "gdb"
-  # React Native's Hermes bytecode: no REA provider yet, but the agent needs a
-  # decompiler for the bundles those apps ship.
-  depends_on "hermes-decomp"
   depends_on "rizin"
   depends_on "sigrok-cli"
   depends_on "unblob"
@@ -240,11 +227,6 @@ class ReaFull < Formula
       when Homebrew's autoremove did not also remove the `rea` dependency keg;
       `brew install fmu/tap/rea` reinstalls it otherwise.
 
-      React Native apps ship their JavaScript as Hermes bytecode (`.hbc`), and
-      REA has no provider for it yet, so this formula also installs
-      `hermes-decomp` and its `hermes-mcp` server. There is no REA_* setting for
-      them: run the commands directly, or register `hermes-mcp` with your agent.
-
       The remaining integrations are casks, which formulae cannot depend on:
 
         brew install --cask hopper-disassembler     # Hopper provider
@@ -306,10 +288,5 @@ class ReaFull < Formula
     assert_path_exists formula_opt_bin("wireshark")/"tshark"
     assert_path_exists formula_opt_bin("wireshark")/"capinfos"
     assert_path_exists formula_opt_bin("unblob")/"unblob"
-
-    # React Native apps ship Hermes bytecode, which REA has no provider for;
-    # the bundle carries the decompiler and its MCP server instead.
-    assert_path_exists formula_opt_bin("hermes-decomp")/"hermes-decomp"
-    assert_path_exists formula_opt_bin("hermes-decomp")/"hermes-mcp"
   end
 end
