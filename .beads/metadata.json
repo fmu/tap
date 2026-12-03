@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "tap",
+  "project_id": "61a08845-36f4-4c6c-a23a-c3cbdedfd6f4"
+}

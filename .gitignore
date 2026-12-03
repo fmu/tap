@@ -10,3 +10,10 @@ __pycache__/
 
 # Scratch caches for local tool runs (npm, pip, Homebrew) inside the checkout.
 .tmp/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
