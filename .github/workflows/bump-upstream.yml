@@ -9,9 +9,8 @@ name: bump upstream
 #   rea             `scripts/bump/rea.py` pins the rea-agents npm tarball (for
 #                   `rea` and the `rea-full` launcher formula) AND the versioned
 #                   engine kegs REA verifies (jadx-headless-mcp@<release>,
-#                   kuna@<release>, and the Ghidra pin it shares with
-#                   ghidra@12.1). REA is the authority for those pins, so they
-#                   are never bumped on their own.
+#                   kuna@<release>, and ghidra@12.2). REA is the authority for
+#                   those pins, so they are never bumped on their own.
 #   jadx-headless-mcp, kuna
 #                   the unversioned formulae with those names track upstream's
 #                   latest releases and are bumped by their own scripts; REA is
@@ -19,9 +18,9 @@ name: bump upstream
 #   ghidra-mcp      `scripts/bump/ghidra-mcp.py` only accepts a release whose
 #                   Ghidra extension was built for the Ghidra keg the tap pins.
 #
-# Formula/ghidra@12.1.rb is deliberately absent: it is pinned to one Ghidra
-# release for extensions built against that exact version, so it is bumped by
-# hand together with the tooling that depends on it. `scripts/bump/rea.py`
+# Formula/ghidra@12.2.rb is deliberately absent: it is REA's pinned release, and
+# Formula/ghidra@12.1.rb stays pinned for ghidra-mcp's extension, so both move by
+# hand with the tooling that depends on them. `scripts/bump/rea.py`
 # fails the run when REA starts verifying a different Ghidra release instead of
 # silently publishing a tap whose packages disagree. Formula/wakaru@1.14.0.rb is
 # absent for the same reason: REA names the Wakaru release its report parser is

@@ -15,11 +15,12 @@
 #   WABT        wabt 1.0.42  REA_WABT_BIN_DIRECTORY (absolute directory)
 #   sigrok      sigrok-cli   REA_SIGROK_COMMAND
 #   Wakaru      wakaru@1.14.0 REA_WAKARU_COMMAND (Linux x64, macOS arm64)
+#   YARA        yara         REA_YARA_COMMAND (caller-supplied rule files)
 #   adb         android-platform-tools cask
 #                            REA_ADB_PATH (Android Device Bridge)
 #
 # The launcher also points REA at the pinned engines of the rea keg it depends
-# on (`ghidra@12.1`, `kuna@1.833`, `jadx-headless-mcp@0.7.1`) and at the
+# on (`ghidra@12.2`, `kuna@1.1000`, `jadx-headless-mcp@0.8.0`) and at the
 # openjdk@21 they are verified with. `brew info rea` documents the same
 # settings for the unconfigured CLI.
 #
@@ -71,29 +72,12 @@
 class ReaFull < Formula
   desc "REA with every optional integration Homebrew can install as a formula"
   homepage "https://github.com/morluto/rea"
-  url "https://registry.npmjs.org/rea-agents/-/rea-agents-6.8.0.tgz"
-  sha256 "8d542ec76a9cb350584b60a6c9c088706ff812d5bb5b094c20c95b6dc25698bb"
+  url "https://registry.npmjs.org/rea-agents/-/rea-agents-7.0.0.tgz"
+  sha256 "a416261db3116c5c2b8c6696562d12477afd76dc0ff33fb75a5a46284355d5ea"
   license "MIT"
-  # Revision 1 rebuilt pre-launcher kegs: the old metapackage had no bin/.
-  # Revision 2 replaces the launcher with one that ignores a nix-store
-  # DEVELOPER_DIR/SDKROOT, because a 6.8.0_1 launcher fails `rea doctor` with
-  # "error: tool 'swiftc' not found" inside a nix shell. Without the bump,
-  # `brew upgrade` reports those kegs as current (AGENTS.md).
-  # Revision 3 adds the guarded REA_ADB_PATH default, which changes what the
-  # keg installs (a launcher that sets one more setting) without changing the
-  # packaged release.
-  # Revision 4 added a hermes-decomp dependency REA cannot use and was
-  # withdrawn; revision 5 adds the Linux x64 Wakaru integration (dependency plus
-  # REA_WAKARU_COMMAND), which changes what the launcher installs on that host,
-  # so `brew upgrade` regenerates it (AGENTS.md).
-  # Revision 6 enables the same lane on macOS arm64: wakaru@1.14.0 plus
-  # prlimit-shim, whose path the launcher exports as
-  # REA_JAVASCRIPT_PRLIMIT_COMMAND.
-  revision 6
-
   depends_on "apktool"
   depends_on "binwalk"
-  # Named with the tap for the same reason rea.rb names ghidra@12.1: another
+  # Named with the tap for the same reason rea.rb names ghidra@12.2: another
   # tap may ship a formula called `rea`, and an unqualified dependency would
   # then refuse to resolve.
   depends_on "fmu/tap/rea"
@@ -103,6 +87,7 @@ class ReaFull < Formula
   depends_on "unblob"
   depends_on "wabt"
   depends_on "wireshark"
+  depends_on "yara"
 
   on_macos do
     on_arm do
@@ -131,9 +116,9 @@ class ReaFull < Formula
     # profile.
     settings = {
       # The engine pins `scripts/bump/rea.py` keeps in step with REA.
-      "GHIDRA_INSTALL_DIR"     => formula_opt_libexec("ghidra@12.1"),
-      "REA_KUNA_COMMAND"       => formula_opt_bin("kuna@1.833")/"kuna",
-      "REA_JADX_MCP_JAR"       => formula_opt_libexec("jadx-headless-mcp@0.7.1")/"jadx-headless-mcp.jar",
+      "GHIDRA_INSTALL_DIR"     => formula_opt_libexec("ghidra@12.2"),
+      "REA_KUNA_COMMAND"       => formula_opt_bin("kuna@1.1000")/"kuna",
+      "REA_JADX_MCP_JAR"       => formula_opt_libexec("jadx-headless-mcp@0.8.0")/"jadx-headless-mcp.jar",
       # The integrations this formula depends on.
       "REA_APKTOOL_COMMAND"    => formula_opt_bin("apktool")/"apktool",
       "REA_BINWALK_COMMAND"    => formula_opt_bin("binwalk")/"binwalk",
@@ -144,6 +129,7 @@ class ReaFull < Formula
       "REA_TSHARK_COMMAND"     => formula_opt_bin("wireshark")/"tshark",
       "REA_UNBLOB_COMMAND"     => formula_opt_bin("unblob")/"unblob",
       "REA_WABT_BIN_DIRECTORY" => formula_opt_bin("wabt"),
+      "REA_YARA_COMMAND"       => formula_opt_bin("yara")/"yara",
     }
     # REA's Wakaru provider runs on Linux x64 natively and on macOS arm64
     # through the patched host gate and prlimit-shim; every other host reports
@@ -155,7 +141,7 @@ class ReaFull < Formula
       settings["REA_WAKARU_COMMAND"] = formula_opt_bin("wakaru@1.14.0")/"wakaru"
     end
 
-    # The Ghidra bridge is verified with the openjdk@21 that ghidra@12.1
+    # The Ghidra bridge is verified with the openjdk@21 that ghidra@12.2
     # brings, and the JADX bridge needs a full JDK, which that release is.
     java_home = Language::Java.java_home("21")
     settings["JAVA_HOME"] = java_home if java_home
@@ -307,7 +293,7 @@ class ReaFull < Formula
       REA_APKTOOL_COMMAND REA_BINWALK_COMMAND REA_CAPINFOS_COMMAND
       REA_GDB_COMMAND REA_RIZIN_COMMAND REA_SIGROK_COMMAND
       REA_TSHARK_COMMAND REA_UNBLOB_COMMAND REA_WABT_BIN_DIRECTORY
-      REA_ADB_PATH JAVA_HOME
+      REA_YARA_COMMAND REA_ADB_PATH JAVA_HOME
     ].each do |setting|
       assert_includes launcher, setting
     end
@@ -351,5 +337,6 @@ class ReaFull < Formula
     assert_path_exists formula_opt_bin("wireshark")/"tshark"
     assert_path_exists formula_opt_bin("wireshark")/"capinfos"
     assert_path_exists formula_opt_bin("unblob")/"unblob"
+    assert_path_exists formula_opt_bin("yara")/"yara"
   end
 end

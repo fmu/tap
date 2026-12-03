@@ -10,7 +10,7 @@ their own upstream latest:
   Formula/rea-full.rb                the same tarball, for the integration launcher
   Formula/jadx-headless-mcp@<v>.rb   src/android/JadxRelease.ts  JADX_RELEASE.version
   Formula/kuna@<v>.rb                src/kuna/KunaRelease.ts     KUNA_VERIFIED_VERSION
-  Formula/ghidra@12.1.rb             src/ghidra/GhidraReleasePolicy.ts
+  Formula/ghidra@12.2.rb             src/ghidra/GhidraReleasePolicy.ts
                                      SUPPORTED_GHIDRA_VERSION
 
 The pins are read from the released tag's source, not from upstream's main
@@ -75,7 +75,7 @@ JADX_KEG_GLOB = "Formula/jadx-headless-mcp@*.rb"
 KUNA_FORMULA_PREFIX = "Formula/kuna@"
 KUNA_KEG_GLOB = "Formula/kuna@*.rb"
 CI_WORKFLOW = ".github/workflows/ci.yml"
-GHIDRA_FORMULA = "Formula/ghidra@12.1.rb"
+GHIDRA_FORMULA = "Formula/ghidra@12.2.rb"
 
 JADX_REPO = "1013503897/jadx-headless-mcp"
 JADX_SOURCE = "src/android/JadxRelease.ts"
@@ -223,8 +223,9 @@ def _jadx_reference_updates(old: str, new: str) -> dict[str, str]:
     """Return the updated rea.rb, README.md and CI content, without writing.
 
     `jadx-headless-mcp@<release>` appears in rea.rb (header table, depends_on,
-    caveats, test), README (pin table, install commands, sections) and CI
-    (audit/install/test lists, REA_JADX_MCP_JAR, doctor version check).
+    caveats, test), rea-full.rb (launcher settings and header), README (pin
+    table, install commands, sections) and CI (audit/install/test lists,
+    REA_JADX_MCP_JAR, doctor version check).
     """
     updates: dict[str, str] = {}
 
@@ -239,6 +240,13 @@ def _jadx_reference_updates(old: str, new: str) -> dict[str, str]:
     if f"jadx-headless-mcp@{old}" not in rea:
         fail(f"{REA_FORMULA}: no references to jadx-headless-mcp@{old} left to update")
     updates[REA_FORMULA] = rea.replace(
+        f"jadx-headless-mcp@{old}", f"jadx-headless-mcp@{new}"
+    )
+
+    full = read(REA_FULL_FORMULA)
+    if f"jadx-headless-mcp@{old}" not in full:
+        fail(f"{REA_FULL_FORMULA}: no references to jadx-headless-mcp@{old} left to update")
+    updates[REA_FULL_FORMULA] = full.replace(
         f"jadx-headless-mcp@{old}", f"jadx-headless-mcp@{new}"
     )
 
@@ -272,8 +280,9 @@ def _kuna_reference_updates(old: str, new: str) -> dict[str, str]:
     """Return the updated rea.rb, README.md and CI content, without writing.
 
     `kuna@<release>` appears in rea.rb (header table, depends_on, caveats, test),
-    README (pin table, install commands, section) and CI (audit/install/test
-    lists, REA_KUNA_COMMAND, doctor version check).
+    rea-full.rb (launcher settings and header), README (pin table, install
+    commands, section) and CI (audit/install/test lists, REA_KUNA_COMMAND,
+    doctor version check).
     """
     updates: dict[str, str] = {}
 
@@ -290,6 +299,11 @@ def _kuna_reference_updates(old: str, new: str) -> dict[str, str]:
     rea = rea.replace(f"kuna@{old}", f"kuna@{new}")
     rea = rea.replace(f'assert_match "kuna {old}"', f'assert_match "kuna {new}"')
     updates[REA_FORMULA] = rea
+
+    full = read(REA_FULL_FORMULA)
+    if f"kuna@{old}" not in full:
+        fail(f"{REA_FULL_FORMULA}: no references to kuna@{old} left to update")
+    updates[REA_FULL_FORMULA] = full.replace(f"kuna@{old}", f"kuna@{new}")
 
     readme = read("README.md")
     readme, count = re.subn(
@@ -477,9 +491,10 @@ def main() -> None:
     if current_ghidra != pins["ghidra"]:
         fail(
             f"REA {version} verifies Ghidra {pins['ghidra']}, but the tap pins "
-            f"{current_ghidra} in {GHIDRA_FORMULA}. Update the Ghidra keg and "
-            f"Formula/ghidra-mcp.rb by hand (a Ghidra release needs its own native "
-            f"build and an extension built for it), then re-run this bump."
+            f"{current_ghidra} in {GHIDRA_FORMULA}. Add the new Ghidra keg by "
+            f"hand (a Ghidra release needs its own native build) and point this "
+            f"script at it; move Formula/ghidra-mcp.rb too only when its "
+            f"extension is rebuilt for that release, then re-run this bump."
         )
 
     if current_jadx != pins["jadx-headless-mcp"]:

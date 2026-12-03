@@ -15,7 +15,7 @@ jobs:
     # macos-latest is Apple silicon, which every package here needs. The two
     # Apple silicon/macOS 27 artifacts are handled conditionally below: Pared
     # refuses to install on anything older, so a runner on macOS 26 must not
-    # even try. REA pulls ghidra@12.1, whose macOS native components are built
+    # even try. REA pulls ghidra@12.2, whose macOS native components are built
     # from source here, so this job needs the longer timeout.
     runs-on: macos-latest
     timeout-minutes: 120
@@ -129,10 +129,11 @@ jobs:
                 fmu/tap/safari-ext-dearrow \
                 fmu/tap/pared \
                 fmu/tap/ghidra@12.1 \
+                fmu/tap/ghidra@12.2 \
                 fmu/tap/jadx-headless-mcp \
-                fmu/tap/jadx-headless-mcp@0.7.1 \
+                fmu/tap/jadx-headless-mcp@0.8.0 \
                 fmu/tap/kuna \
-                fmu/tap/kuna@1.833 \
+                fmu/tap/kuna@1.1000 \
                 fmu/tap/wakaru@1.14.0 \
                 fmu/tap/ghidra-mcp \
                 fmu/tap/rea \
@@ -213,7 +214,7 @@ jobs:
       - name: Install the reverse-engineering toolchain
         if: steps.scope.outputs.full == 'true'
         # Order matters only for readability: ghidra-mcp pulls the pinned
-        # ghidra@12.1 (and builds its native components); rea-full pulls rea,
+        # ghidra@12.1 (and builds its native components) plus ghidra@12.2 for rea;
         # the engines rea verifies, and the optional integrations Homebrew has.
         # rea-full then links its configured `rea`/`rea-agents` launchers over
         # the plain commands the rea keg linked: Homebrew reports the overwritten
@@ -222,10 +223,10 @@ jobs:
           # The unversioned kegs track upstream's latest releases; REA itself
           # uses the pinned @ kegs that rea-full pulls in.
           brew install fmu/tap/kuna
-          brew install fmu/tap/kuna@1.833
+          brew install fmu/tap/kuna@1.1000
           brew install fmu/tap/wakaru@1.14.0
           brew install fmu/tap/jadx-headless-mcp
-          brew install fmu/tap/jadx-headless-mcp@0.7.1
+          brew install fmu/tap/jadx-headless-mcp@0.8.0
           brew install fmu/tap/ghidra-mcp
           brew install fmu/tap/rea-full
       - name: Install the serena variants
@@ -288,11 +289,12 @@ jobs:
             brew test fmu/tap/safari-ext-sponsorblock
             brew test fmu/tap/safari-ext-dearrow
             brew test fmu/tap/kuna
-            brew test fmu/tap/kuna@1.833
+            brew test fmu/tap/kuna@1.1000
             brew test fmu/tap/wakaru@1.14.0
             brew test fmu/tap/jadx-headless-mcp
-            brew test fmu/tap/jadx-headless-mcp@0.7.1
+            brew test fmu/tap/jadx-headless-mcp@0.8.0
             brew test fmu/tap/ghidra-mcp
+            brew test fmu/tap/ghidra@12.2
             brew test fmu/tap/rea
             brew test fmu/tap/rea-full
             brew test fmu/tap/partclone
@@ -342,8 +344,8 @@ jobs:
           # report; ghidra's report shape is upstream's, so only require it to
           # be ready (the formula test already asserts the keg version).
           for name, expected in (
-              ("kuna-installation", "1.833"),
-              ("jadx", "0.7.1"),
+              ("kuna-installation", "1.1000"),
+              ("jadx", "0.8.0"),
               ("ghidra", None),
           ):
               check = checks[name]
@@ -385,6 +387,7 @@ jobs:
                   "REA_TSHARK_COMMAND",
                   "REA_UNBLOB_COMMAND",
                   "REA_WABT_BIN_DIRECTORY",
+                  "REA_YARA_COMMAND",
                   "REA_WAKARU_COMMAND",
                   "REA_JAVASCRIPT_PRLIMIT_COMMAND",
                   "JAVA_HOME",

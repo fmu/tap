@@ -7,9 +7,9 @@
 # ghidra.program.model.lang), so this keg keeps 12.1.4 installable next to it
 # for the tooling that is built against that release.
 #
-# This is the one package in the tap that the scheduled upstream bump does not
-# touch: the pin is the point. Bump it by hand, together with whatever downstream
-# build is pinned to the same Ghidra version. The official release archive
+# This keg is not part of the scheduled upstream bump either: it moves by hand
+# when GhidraMCP ships an extension built for a newer Ghidra, which is also a
+# hand change. The official release archive
 # supplies the Java tree as-is; only the macOS native components have to be
 # compiled here (see `install`), so a build is a download, an unpack and a short
 # Gradle run.

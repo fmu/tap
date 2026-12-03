@@ -15,18 +15,18 @@
 # as unverified, so the engines are pinned together with REA rather than tracked
 # individually:
 #
-#   jadx-headless-mcp@0.7.1  0.7.1   src/android/JadxRelease.ts
+#   jadx-headless-mcp@0.8.0  0.8.0   src/android/JadxRelease.ts
 #                                    (JADX_RELEASE.version)
-#   kuna@1.833               1.833   src/kuna/KunaRelease.ts
+#   kuna@1.1000              1.1000  src/kuna/KunaRelease.ts
 #                                    (KUNA_VERIFIED_VERSION)
-#   ghidra                   12.1.4  src/ghidra/GhidraReleasePolicy.ts
-#                                    (SUPPORTED_GHIDRA_VERSION, via ghidra@12.1)
+#   ghidra                   12.2    src/ghidra/GhidraReleasePolicy.ts
+#                                    (SUPPORTED_GHIDRA_VERSION, via ghidra@12.2)
 #
 # Do not bump those pins by hand: `scripts/bump/rea.py` reads them from the REA
 # release tag, re-pins this formula, the `rea-full` variant and both engine
 # formulae in one commit, and refuses to build a tap whose Ghidra pin no longer
-# matches REA (a Ghidra move also needs a ghidra-mcp extension built for the new
-# release, which no bump script can create). A JADX or Kuna move renames its keg
+# matches REA (a Ghidra move also needs a new Ghidra keg with its own native
+# build, which no bump script can create). A JADX or Kuna move renames its keg
 # and every `jadx-headless-mcp@<release>`/`kuna@<release>` reference with it.
 # Hopper is a cask in homebrew-cask
 # and is therefore an optional provider, not a dependency. Formula/rea-full.rb
@@ -42,13 +42,9 @@
 class Rea < Formula
   desc "Reverse engineer anything from your terminal or agent"
   homepage "https://github.com/morluto/rea"
-  url "https://registry.npmjs.org/rea-agents/-/rea-agents-6.8.0.tgz"
-  sha256 "8d542ec76a9cb350584b60a6c9c088706ff812d5bb5b094c20c95b6dc25698bb"
+  url "https://registry.npmjs.org/rea-agents/-/rea-agents-7.0.0.tgz"
+  sha256 "a416261db3116c5c2b8c6696562d12477afd76dc0ff33fb75a5a46284355d5ea"
   license "MIT"
-  # Revision 1 relaxes REA's Wakaru host gate so that lane can run on macOS
-  # arm64 with Formula/prlimit-shim.rb; the keg installs different files
-  # without the packaged release moving (AGENTS.md).
-  revision 1
 
   # The analysis engines, all keg-only versioned formulae pinned to the releases
   # above. The unversioned jadx-headless-mcp and kuna formulae track upstream's
@@ -58,9 +54,9 @@ class Rea < Formula
   # They are named with their tap because several taps may ship formulae with
   # those names (including this machine's fmu/config-nix), and an unqualified
   # dependency would then refuse to resolve.
-  depends_on "fmu/tap/ghidra@12.1"
-  depends_on "fmu/tap/jadx-headless-mcp@0.7.1"
-  depends_on "fmu/tap/kuna@1.833"
+  depends_on "fmu/tap/ghidra@12.2"
+  depends_on "fmu/tap/jadx-headless-mcp@0.8.0"
+  depends_on "fmu/tap/kuna@1.1000"
 
   # REA itself runs on Node (engines: ^22.23.4 || ^24.22.1 || >=26.12.1) and
   # spawns the Ghidra and JADX bridges as Java processes.
@@ -86,7 +82,7 @@ class Rea < Formula
       file.read.include?(gate)
     end
     if bundles.length != 3
-      odie "REA 6.8.0: expected the Wakaru host gate in three bundles, found #{bundles.length}"
+      odie "REA #{version}: expected the Wakaru host gate in three bundles, found #{bundles.length}"
     end
     bundles.each { |file| inreplace file, gate, relaxed }
   end
@@ -98,9 +94,9 @@ class Rea < Formula
       clients; setup copies the detected values into the registrations it writes,
       so GUI clients inherit them:
 
-        export GHIDRA_INSTALL_DIR="#{formula_opt_libexec("ghidra@12.1")}"
-        export REA_KUNA_COMMAND="#{formula_opt_bin("kuna@1.833")}/kuna"
-        export REA_JADX_MCP_JAR="#{formula_opt_libexec("jadx-headless-mcp@0.7.1")}/jadx-headless-mcp.jar"
+        export GHIDRA_INSTALL_DIR="#{formula_opt_libexec("ghidra@12.2")}"
+        export REA_KUNA_COMMAND="#{formula_opt_bin("kuna@1.1000")}/kuna"
+        export REA_JADX_MCP_JAR="#{formula_opt_libexec("jadx-headless-mcp@0.8.0")}/jadx-headless-mcp.jar"
 
       `brew install fmu/tap/rea-full` is the alternative for the whole set: it
       installs `rea`/`rea-agents` launchers that supply this block and every
@@ -111,7 +107,7 @@ class Rea < Formula
       `rea doctor --json` reports the analysis engines and the agent
       registrations it can find; the optional integrations are not part of it.
 
-      Java: ghidra@12.1 brings the openjdk@21 that REA's Ghidra bridge is
+      Java: ghidra@12.2 brings the openjdk@21 that REA's Ghidra bridge is
       verified with, while openjdk (latest) is installed for the JADX bridge.
       REA selects a JDK from JAVA_HOME, then PATH, then Homebrew's `opt/openjdk`;
       if doctor complains about the Ghidra JDK, export JAVA_HOME as
@@ -130,7 +126,7 @@ class Rea < Formula
 
       Android analysis needs a full JDK with jdk.compiler (openjdk provides it)
       and the jar above. Ghidra analysis needs the native decompiler, which the
-      ghidra@12.1 formula compiles for this host.
+      ghidra@12.2 formula compiles for this host.
 
       REA's other integrations are optional and read from PATH or their REA_*
       setting, so install only what you use. Rizin (the debugger/Cutter bridge)
@@ -158,8 +154,8 @@ class Rea < Formula
 
     # The engines are pinned together with REA: a different release is reported
     # as unverified, so assert the exact set scripts/bump/rea.py writes.
-    assert_match "kuna 1.833", shell_output("#{formula_opt_bin("kuna@1.833")}/kuna --version")
-    assert_path_exists formula_opt_libexec("jadx-headless-mcp@0.7.1")/"jadx-headless-mcp.jar"
-    assert_path_exists formula_opt_libexec("ghidra@12.1")/"Ghidra/application.properties"
+    assert_match "kuna 1.1000", shell_output("#{formula_opt_bin("kuna@1.1000")}/kuna --version")
+    assert_path_exists formula_opt_libexec("jadx-headless-mcp@0.8.0")/"jadx-headless-mcp.jar"
+    assert_path_exists formula_opt_libexec("ghidra@12.2")/"Ghidra/application.properties"
   end
 end

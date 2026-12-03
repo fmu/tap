@@ -63,9 +63,9 @@ the tap pins them together with REA instead of tracking each upstream latest:
 
 | package | pinned | REA source of truth |
 | --- | --- | --- |
-| `jadx-headless-mcp@0.7.1` | 0.7.1 | `src/android/JadxRelease.ts` |
-| `kuna@1.833` | 1.833 | `src/kuna/KunaRelease.ts` |
-| `ghidra@12.1` | 12.1.4 | `src/ghidra/GhidraReleasePolicy.ts` |
+| `jadx-headless-mcp@0.8.0` | 0.8.0 | `src/android/JadxRelease.ts` |
+| `kuna@1.1000` | 1.1000 | `src/kuna/KunaRelease.ts` |
+| `ghidra@12.2` | 12.2 | `src/ghidra/GhidraReleasePolicy.ts` |
 
 The formula depends on all three, plus `node` and `openjdk`. `rea` finds its
 engines through environment variables; set them once (the caveats print the
@@ -73,9 +73,9 @@ same block) and `rea setup` copies the detected values into the agent
 registrations it writes:
 
 ```bash
-export GHIDRA_INSTALL_DIR="$(brew --prefix ghidra@12.1)/libexec"
-export REA_KUNA_COMMAND="$(brew --prefix kuna@1.833)/bin/kuna"
-export REA_JADX_MCP_JAR="$(brew --prefix jadx-headless-mcp@0.7.1)/libexec/jadx-headless-mcp.jar"
+export GHIDRA_INSTALL_DIR="$(brew --prefix ghidra@12.2)/libexec"
+export REA_KUNA_COMMAND="$(brew --prefix kuna@1.1000)/bin/kuna"
+export REA_JADX_MCP_JAR="$(brew --prefix jadx-headless-mcp@0.8.0)/libexec/jadx-headless-mcp.jar"
 ```
 
 The tap patches one predicate of that artifact: REA's Wakaru provider is gated
@@ -93,15 +93,15 @@ brew install --cask hopper-disassembler
 
 Rizin is the other optional integration this tap can supply
 (`brew install rizin`, then `REA_RIZIN_COMMAND`); gdb, objdump, apktool, adb,
-binwalk, tshark, WABT, sigrok, Wakaru (Linux x64, macOS arm64), mitmdump, IDA,
-JEB and Cutter are detected from `PATH` or their own `REA_*` setting and are not
-dependencies of this formula.
+binwalk, tshark, WABT, sigrok, Wakaru (Linux x64, macOS arm64), YARA, mitmdump,
+IDA, JEB and Cutter are detected from `PATH` or their own `REA_*` setting and
+are not dependencies of this formula.
 `brew install fmu/tap/rea-full` is the alternative that adds the ones Homebrew
 packages and the `rea`/`rea-agents` launchers that export their settings (see
 below); `rea doctor --json` reports the analysis engines and the agent
 registrations it can find, not the optional integrations.
 
-Java note: `ghidra@12.1` brings the `openjdk@21` that REA's Ghidra bridge is
+Java note: `ghidra@12.2` brings the `openjdk@21` that REA's Ghidra bridge is
 verified against, while `openjdk` (latest) serves the JADX bridge. REA picks a
 JDK from `JAVA_HOME`, then `PATH`, then Homebrew's `opt/openjdk`; if doctor
 complains, export `JAVA_HOME` for `openjdk@21` before `rea setup`. The
@@ -135,6 +135,7 @@ settings, so nothing has to be added to a shell profile:
 | WebAssembly | `wabt` (`wasm2wat` …) | `REA_WABT_BIN_DIRECTORY` |
 | signal decoding | `sigrok-cli` | `REA_SIGROK_COMMAND` |
 | JavaScript deobfuscation | `wakaru@1.14.0` (Linux x64, macOS arm64) | `REA_WAKARU_COMMAND`, `REA_JAVASCRIPT_PRLIMIT_COMMAND` |
+| file scanning | `yara` | `REA_YARA_COMMAND` |
 
 `wakaru@1.14.0` is the one conditional row. REA runs the provider natively on
 Linux x64; on macOS arm64 the bundle adds `wakaru@1.14.0` plus
@@ -147,8 +148,12 @@ the release REA's report parser is verified with — rather than tracking
 upstream's latest, because any other accepted release makes every recovery carry
 a "parser was not verified" limitation.
 
-`rea` itself brings the pinned engines (`jadx-headless-mcp@0.7.1`,
-`kuna@1.833` and `ghidra@12.1`); the standalone `ghidra-mcp` server is not a REA
+`yara` is the one unconditional tool row: REA scans caller-supplied YARA rule
+files and bundles no rules, so the formula points `REA_YARA_COMMAND` at the
+core formula's binary on every host.
+
+`rea` itself brings the pinned engines (`jadx-headless-mcp@0.8.0`,
+`kuna@1.1000` and `ghidra@12.2`); the standalone `ghidra-mcp` server is not a REA
 provider, so it is not part of the bundle. The launcher supplies their settings
 too (`GHIDRA_INSTALL_DIR`, `REA_KUNA_COMMAND`, `REA_JADX_MCP_JAR` and
 `JAVA_HOME` for the verified `openjdk@21`), so neither the CLI nor the MCP
@@ -444,13 +449,13 @@ fat JAR at a stable path:
 
 ```bash
 brew install fmu/tap/jadx-headless-mcp        # latest upstream release
-brew install fmu/tap/jadx-headless-mcp@0.7.1  # the release REA verifies
-# REA_JADX_MCP_JAR="$(brew --prefix jadx-headless-mcp@0.7.1)/libexec/jadx-headless-mcp.jar"
+brew install fmu/tap/jadx-headless-mcp@0.8.0  # the release REA verifies
+# REA_JADX_MCP_JAR="$(brew --prefix jadx-headless-mcp@0.8.0)/libexec/jadx-headless-mcp.jar"
 ```
 
 The unversioned formula tracks upstream's latest release and is bumped by
 `scripts/bump/jadx-headless-mcp.py`. The JAR REA verifies is a separate,
-keg-only versioned formula (`jadx-headless-mcp@0.7.1`) that `scripts/bump/rea.py`
+keg-only versioned formula (`jadx-headless-mcp@0.8.0`) that `scripts/bump/rea.py`
 pins and renames together with REA; REA is pointed at that keg explicitly, so
 the latest release never shadows the verified JAR.
 
@@ -462,13 +467,13 @@ distributed as one self-contained executable. REA drives it through
 
 ```bash
 brew install fmu/tap/kuna        # latest upstream release
-brew install fmu/tap/kuna@1.833  # the release REA verifies
-# REA_KUNA_COMMAND="$(brew --prefix kuna@1.833)/bin/kuna"
+brew install fmu/tap/kuna@1.1000  # the release REA verifies
+# REA_KUNA_COMMAND="$(brew --prefix kuna@1.1000)/bin/kuna"
 ```
 
 The unversioned formula tracks upstream's latest release and is bumped by
 `scripts/bump/kuna.py`. The release REA verifies is a separate, keg-only
-versioned formula (`kuna@1.833`); only that keg may be on REA's PATH, while
+versioned formula (`kuna@1.1000`); only that keg may be on REA's PATH, while
 another tap may still ship its own `kuna`. `scripts/bump/rea.py` pins and
 renames it together with REA: when REA starts verifying a different Kuna, the
 script renames the formula (`Formula/kuna@<old>.rb` → `Formula/kuna@<new>.rb`,
@@ -963,30 +968,41 @@ The release is Apple silicon and macOS 27 only, and the formula declares that
 floor, so installing it on an older host fails instead of producing a binary
 that cannot start.
 
+### ghidra@12.2
+
+Ghidra 12.2, pinned for REA 7.0.0, which verifies its Ghidra bridge against that
+release. It is keg-only, so it coexists with core's `ghidra` and with the 12.1.4
+keg below without any of them owning `/opt/homebrew/bin/ghidraRun`.
+
+```bash
+brew install fmu/tap/ghidra@12.2
+```
+
+The public release archive ships native components for Windows and Linux only,
+so the formula also compiles the macOS native components (the decompiler, Sleigh
+and the demangler) with the archive's documented `support/gradle/gradlew
+buildNatives` run. That needs the formula's JDK 21 and network access for the
+Gradle wrapper's first download. `rea` depends on this keg.
+
 ### ghidra@12.1
 
-Ghidra 12.1.4, pinned. Homebrew core has moved on to 12.2; this keg stays on
-12.1.4 because both consumers need that exact release: REA verifies its Ghidra
-bridge against 12.1.4, and GhidraMCP publishes one extension per Ghidra release.
-A mismatch is not rejected by Ghidra's extension loader at startup — an API move
-only shows up later as a `NoClassDefFoundError` inside the affected tool.
+Ghidra 12.1.4, pinned for GhidraMCP. Ghidra extensions are built against one
+exact release and Ghidra's extension loader does not reject a mismatch at
+startup, so an API move only shows up later as a `NoClassDefFoundError` inside
+the affected tool. That is why this keg stays at 12.1.4 while REA moved to 12.2:
+`ghidra-mcp` is built against this release and does not move with REA.
 
 ```bash
 brew install fmu/tap/ghidra@12.1
 ```
 
-It is keg-only, so it coexists with core's `ghidra` without either formula
-owning `/opt/homebrew/bin/ghidraRun`. The public release archive ships native
-components for Windows and Linux only, so the formula also compiles the macOS
-native components (the decompiler, Sleigh and the demangler) with the archive's
-documented `support/gradle/gradlew buildNatives` run. That needs the formula's
-JDK 21 and network access for the Gradle wrapper's first download. `rea` and
-`ghidra-mcp` depend on this keg, so installing either builds it.
+It is keg-only and coexists with core's `ghidra` and with `ghidra@12.2`.
+`ghidra-mcp` depends on this keg; `rea` no longer does.
 
-The scheduled bump does not touch this formula: the pin is the point. It moves
-when REA verifies a new Ghidra release (and GhidraMCP ships an extension for
-it), which is a hand change; `scripts/bump/rea.py` fails rather than publishing
-a tap whose REA and Ghidra pins disagree.
+Neither Ghidra keg is part of the scheduled bump: the pin is the point. This
+one moves when GhidraMCP ships an extension for a newer Ghidra release, which is
+a hand change; `scripts/bump/ghidra-mcp.py` refuses a release built for a
+different keg.
 
 ### zed-remote-server
 
@@ -1194,14 +1210,16 @@ Two things are coupled rather than independent:
   `Formula/jadx-headless-mcp@<release>.rb` and `Formula/kuna@<release>.rb` in one
   commit. When REA verifies a different JADX or Kuna, the script renames that
   keg and every `depends_on`/doc reference with it. A Ghidra move also needs a
-  new `ghidra@12.1` keg and a GhidraMCP extension built for that release, so the
-  script fails instead of writing a tap whose pins disagree. The unversioned
+  new Ghidra keg (and, when it is the release ghidra-mcp targets, an extension
+  built for it), so the script fails instead of writing a tap whose pins
+  disagree. The unversioned
   `jadx-headless-mcp` and `kuna` formulae are not part of that pin: they track
   upstream's latest releases and are bumped by their own scripts.
 - `ghidra-mcp` only accepts a release whose extension targets the Ghidra keg the
   tap pins; it never creates a mismatched extension.
 
-`ghidra@12.1` is deliberately absent from the table (see above), and
+`ghidra@12.2` is deliberately absent from the table (see above): it is pinned by
+hand for REA, and `ghidra@12.1` stays pinned by hand for ghidra-mcp.
 `qwen3-embed` follows a hand-made tag of `fmu/qwen3-embed` rather than a
 GitHub release. `wakaru@1.14.0` is pinned by hand too: REA names the release its
 Wakaru report parser is verified with in documentation rather than in a version
@@ -1217,7 +1235,7 @@ A manual run can pin a specific tag for one package:
 
 ```bash
 gh workflow run bump-upstream.yml -f package=mornye -f tag=v5.2.6
-gh workflow run bump-upstream.yml -f package=rea -f tag=rea-agents-6.8.0
+gh workflow run bump-upstream.yml -f package=rea -f tag=rea-agents-7.0.0
 ```
 
 Bump scripts can also be run locally; they need only `python3` and, for the
@@ -1234,8 +1252,8 @@ python3 scripts/bump/rea.py --check       # verify the engine pin matrix
 
 [`bottles.yml`](.github/workflows/bottles.yml) publishes pre-compiled bottles for
 the tap's source-built formulae (`libntfs-3g`, `ntfsprogs`, `partclone`,
-`sasquatch`, `ghidra@12.1`, `ghidra-mcp`, `unblob`, `serena`) as assets of this
-repository's `bottles` GitHub release. `brew install` uses them automatically, so
+`sasquatch`, `ghidra@12.1`, `ghidra@12.2`, `ghidra-mcp`, `unblob`, `serena`) as
+assets of this repository's `bottles` GitHub release. `brew install` uses them automatically, so
 the C builds, the pinned Ghidra keg, the Ghidra MCP and serena venvs and the Python
 wheel install become downloads instead of local compiles.
 
@@ -1246,8 +1264,8 @@ on macOS 27 as well. Older macOS releases build from source.
 The workflow is dispatched by
 [`bump-upstream.yml`](.github/workflows/bump-upstream.yml) when a bump moves one
 of them, and by pushes that touch their formulae or patches. It rebuilds all
-eight together (partclone links libntfs-3g; ghidra-mcp's extension and venv
-target the pinned ghidra@12.1 keg), tests the source builds, bottles them,
+nine together (partclone links libntfs-3g; ghidra-mcp targets ghidra@12.1 and
+REA targets 12.2), tests the source builds, bottles them,
 uploads the assets, installs the published bottles on a clean runner to check
 that they pour, and only then commits the regenerated `bottle do` blocks. A
 manual run:
@@ -1258,8 +1276,9 @@ gh workflow run bottles.yml
 
 The release is a cache, not an archive: after a successful publish the workflow
 prunes every asset that the committed bottle blocks no longer reference, so it
-holds only the current bottles. That matters for `ghidra@12.1`, whose bottle is
-about 543 MB (well inside GitHub's 2 GB per-asset limit and the job timeouts).
+holds only the current bottles. That matters for the two Ghidra kegs, whose
+bottles are about 543 MB each (well inside GitHub's 2 GB per-asset limit and the
+job timeouts).
 
 Bottles are matched by the macOS major they were built on, with a fallback to a
 bottle built for an older macOS. A bottle whose cellar is not relocatable is only
@@ -1269,7 +1288,8 @@ other prefixes build from source.
 The workflow owns the `bottle do` blocks. Do not commit a block by hand, and drop
 it (the bump scripts do that automatically) if a version or `revision` bump
 changes what the formula installs before the workflow has republished it.
-`ghidra@12.1` is pinned by hand, so drop its block by hand when the pin moves.
+The Ghidra kegs are pinned by hand, so drop a keg's block by hand when its pin
+moves.
 
 ## Development
 
@@ -1280,8 +1300,8 @@ and checks that the engine pins match the pinned REA release. The two Apple
 silicon/macOS 27 artifacts are only installed when the runner is new enough.
 
 An unscoped run (push, pull request, manual dispatch without input) exercises the
-whole tap, which installs the reverse-engineering toolchain and builds
-`ghidra@12.1`'s macOS native components, dominating the job time. The scheduled
+whole tap, which installs the reverse-engineering toolchain and builds the two
+Ghidra kegs' macOS native components, dominating the job time. The scheduled
 bump workflow instead dispatches the run with the packages it bumped, and CI
 validates just those packages and their dependants.
 
@@ -1298,9 +1318,9 @@ installed):
 brew tap fmu/audit "file://$PWD"   # the tap is named fmu/audit
 brew trust fmu/audit
 brew audit --strict fmu/audit/gbrain fmu/audit/qwen3-embed \
-  fmu/audit/pared fmu/audit/ghidra@12.1 \
-  fmu/audit/jadx-headless-mcp fmu/audit/jadx-headless-mcp@0.7.1 \
-  fmu/audit/kuna fmu/audit/kuna@1.833 \
+  fmu/audit/pared fmu/audit/ghidra@12.1 fmu/audit/ghidra@12.2 \
+  fmu/audit/jadx-headless-mcp fmu/audit/jadx-headless-mcp@0.8.0 \
+  fmu/audit/kuna fmu/audit/kuna@1.1000 \
   fmu/audit/ghidra-mcp fmu/audit/rea \
   fmu/audit/skippy fmu/audit/mesh-llm
 brew audit --strict --cask fmu/audit/iqualize fmu/audit/mornye \
