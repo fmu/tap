@@ -136,6 +136,7 @@ settings, so nothing has to be added to a shell profile:
 | signal decoding | `sigrok-cli` | `REA_SIGROK_COMMAND` |
 | JavaScript deobfuscation | `wakaru@1.14.0` (Linux x64, macOS arm64) | `REA_WAKARU_COMMAND`, `REA_JAVASCRIPT_PRLIMIT_COMMAND` |
 | file scanning | `yara` | `REA_YARA_COMMAND` |
+| managed decompilation | `ilspycmd` | `REA_ILSPY_CMD_PATH` |
 
 `wakaru@1.14.0` is the one conditional row. REA runs the provider natively on
 Linux x64; on macOS arm64 the bundle adds `wakaru@1.14.0` plus
@@ -202,15 +203,16 @@ casks, and IDA and JEB are not in Homebrew at all:
 brew install --cask hopper-disassembler cutter mitmproxy android-platform-tools
 ```
 
-`android-platform-tools` is the one cask the launcher configures, because adb is
-what REA drives for Android devices. A formula cannot depend on a cask
-(Homebrew rejects `depends_on cask:`), so `REA_ADB_PATH` is set at launch rather
-than baked in: while the cask's `adb` is linked into `$(brew --prefix)/bin` the
-launcher points REA at it, and while it is not, the setting stays unset and REA
-keeps looking for `adb` on `PATH`. REA prefers an absolute `REA_ADB_PATH` over
-`PATH`, which is why the launcher checks that the file exists instead of
-assuming an installed cask — installing or uninstalling the cask later therefore
-never needs a reinstall of the formula.
+`android-platform-tools` and `mitmproxy` are the cask tools the launcher
+configures: adb is what REA drives for Android devices, and mitmdump is the
+capture proxy its network lane uses. A formula cannot depend on a cask (Homebrew
+rejects `depends_on cask:`), so `REA_ADB_PATH` and `REA_MITMDUMP_COMMAND` are
+set at launch rather than baked in: while a cask links its binary into
+`$(brew --prefix)/bin` the launcher points REA at it, and while it does not, the
+setting stays unset and REA keeps looking on `PATH`. REA prefers an absolute
+setting over `PATH`, which is why the launcher checks that the file exists
+instead of assuming an installed cask — installing or uninstalling the cask
+later therefore never needs a reinstall of the formula.
 
 WABT wants an absolute directory rather than a `PATH` entry, which the launcher
 sets; export it only to override it:
@@ -275,6 +277,28 @@ that bound a parser's output and runtime are enforced. The script is maintained
 in this repository as [`tools/prlimit-shim`](tools/prlimit-shim), and the
 formula pins its checksum, so editing it without bumping the formula fails the
 install instead of shipping unreviewed bytes.
+
+### ilspycmd
+
+[ilspycmd](https://github.com/icsharpcode/ILSpy) is ILSpy's command-line
+decompiler. REA names it with `REA_ILSPY_CMD_PATH`, `rea doctor` probes
+`ilspycmd --version`, and the agent runs it against a .NET assembly before
+importing the decompiled C# as inference, so this is the managed-analysis
+counterpart of the Ghidra keg.
+
+```bash
+brew install fmu/tap/ilspycmd
+ilspycmd --version
+ilspycmd -t Program MyApp.dll > Program.cs   # decompile one type
+```
+
+The NuGet `ilspycmd` package is only a dotnet-tool shim; the formula installs
+`ilspycmd.any`, the framework-dependent payload that bundles the decompiler and
+its dependencies, and wraps it around `dotnet@10` — the runtime its
+`runtimeconfig.json` targets, so nothing is restored from NuGet at install time.
+`scripts/bump/ilspycmd.py` follows the stable packages and refuses to move when
+the payload targets a different .NET major instead of producing a launcher that
+cannot start.
 
 ### unblob
 
@@ -1186,6 +1210,7 @@ everything.
 | `skippy` | `Mesh-LLM/mesh-llm` | rolling preview with a `skippy` CLI asset |
 | `mesh-llm` | `Mesh-LLM/mesh-llm` | `v*` |
 | `ghidra-mcp` | `LaurieWired/GhidraMCP` | `<version>` |
+| `ilspycmd` | `icsharpcode/ILSpy` (NuGet `ilspycmd.any`) | stable NuGet release |
 | `gbrain` | `garrytan/gbrain` | `v*` |
 | `figcraft-cli` | `storytold/figcraft` | `v*` (the tag the `figcraft` cask is on) |
 | `solidcraft-cli` | `tangency-labs/solidcraft` | `v*` (the release stream the `solidcraft` cask tracks) |

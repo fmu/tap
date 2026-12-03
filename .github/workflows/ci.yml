@@ -121,6 +121,7 @@ jobs:
                 fmu/tap/gbrain \
                 fmu/tap/prlimit-shim \
                 fmu/tap/hermes-decomp \
+                fmu/tap/ilspycmd \
                 fmu/tap/qwen3-embed \
                 fmu/tap/figcraft-cli \
                 fmu/tap/solidcraft-cli \
@@ -180,6 +181,7 @@ jobs:
             brew install fmu/tap/gbrain
             brew install fmu/tap/prlimit-shim
             brew install fmu/tap/hermes-decomp
+            brew install fmu/tap/ilspycmd
             brew install fmu/tap/figcraft-cli
             brew install fmu/tap/solidcraft-cli
             brew install fmu/tap/shurectl
@@ -283,6 +285,7 @@ jobs:
             brew test fmu/tap/gbrain
             brew test fmu/tap/prlimit-shim
             brew test fmu/tap/hermes-decomp
+            brew test fmu/tap/ilspycmd
             brew test fmu/tap/figcraft-cli
             brew test fmu/tap/solidcraft-cli
             brew test fmu/tap/shurectl
@@ -388,6 +391,8 @@ jobs:
                   "REA_UNBLOB_COMMAND",
                   "REA_WABT_BIN_DIRECTORY",
                   "REA_YARA_COMMAND",
+                  "REA_ILSPY_CMD_PATH",
+                  "REA_MITMDUMP_COMMAND",
                   "REA_WAKARU_COMMAND",
                   "REA_JAVASCRIPT_PRLIMIT_COMMAND",
                   "JAVA_HOME",

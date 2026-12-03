@@ -16,6 +16,7 @@
 #   sigrok      sigrok-cli   REA_SIGROK_COMMAND
 #   Wakaru      wakaru@1.14.0 REA_WAKARU_COMMAND (Linux x64, macOS arm64)
 #   YARA        yara         REA_YARA_COMMAND (caller-supplied rule files)
+#   ILSpy       ilspycmd     REA_ILSPY_CMD_PATH (managed decompilation)
 #   adb         android-platform-tools cask
 #                            REA_ADB_PATH (Android Device Bridge)
 #
@@ -31,13 +32,13 @@
 # settings exist exactly on those hosts; on Intel Macs and Linux arm64 the
 # provider stays unavailable and the bundle adds nothing for it.
 #
-# adb is the one setting that comes from a cask: a formula cannot depend on one
-# (Homebrew rejects `depends_on cask:` with "Unsupported special dependency"),
-# so the launcher applies REA_ADB_PATH only while the cask's linked `adb` is
-# present. REA prefers an absolute REA_ADB_PATH over PATH, so a baked path would
-# otherwise outlive an uninstalled cask and hide an adb the user installed
-# elsewhere; guarding it also means installing the cask later needs no
-# reinstall of this keg.
+# adb and mitmdump come from casks: a formula cannot depend on one (Homebrew
+# rejects `depends_on cask:` with "Unsupported special dependency"), so the
+# launcher applies REA_ADB_PATH and REA_MITMDUMP_COMMAND only while the linked
+# binaries are present. REA prefers an absolute setting over PATH, so a baked
+# path would otherwise outlive an uninstalled cask and hide a tool the user
+# installed elsewhere; guarding them also means installing the cask later needs
+# no reinstall of this keg.
 #
 # The launcher also discards a nix-store `DEVELOPER_DIR`/`SDKROOT` redirect.
 # A nix or direnv shell exports those from nixpkgs' apple-sdk, which carries no
@@ -75,11 +76,17 @@ class ReaFull < Formula
   url "https://registry.npmjs.org/rea-agents/-/rea-agents-7.0.0.tgz"
   sha256 "a416261db3116c5c2b8c6696562d12477afd76dc0ff33fb75a5a46284355d5ea"
   license "MIT"
+  # Revision 1 adds the ilspycmd dependency and the guarded mitmdump default,
+  # which changes the launcher without changing the packaged release
+  # (AGENTS.md).
+  revision 1
+
   depends_on "apktool"
   depends_on "binwalk"
   # Named with the tap for the same reason rea.rb names ghidra@12.2: another
-  # tap may ship a formula called `rea`, and an unqualified dependency would
-  # then refuse to resolve.
+  # tap may ship a formula under one of these names, and an unqualified
+  # dependency would then refuse to resolve.
+  depends_on "fmu/tap/ilspycmd"
   depends_on "fmu/tap/rea"
   depends_on "gdb"
   depends_on "rizin"
@@ -130,6 +137,8 @@ class ReaFull < Formula
       "REA_UNBLOB_COMMAND"     => formula_opt_bin("unblob")/"unblob",
       "REA_WABT_BIN_DIRECTORY" => formula_opt_bin("wabt"),
       "REA_YARA_COMMAND"       => formula_opt_bin("yara")/"yara",
+      # Managed reconstruction runs ILSpy's CLI; `rea doctor` probes it.
+      "REA_ILSPY_CMD_PATH"     => formula_opt_bin("ilspycmd")/"ilspycmd",
     }
     # REA's Wakaru provider runs on Linux x64 natively and on macOS arm64
     # through the patched host gate and prlimit-shim; every other host reports
@@ -156,7 +165,8 @@ class ReaFull < Formula
     # unconditional default would outlive an uninstalled cask and hide the adb a
     # user installed elsewhere.
     cask_settings = {
-      "REA_ADB_PATH" => HOMEBREW_PREFIX/"bin/adb",
+      "REA_ADB_PATH"         => HOMEBREW_PREFIX/"bin/adb",
+      "REA_MITMDUMP_COMMAND" => HOMEBREW_PREFIX/"bin/mitmdump",
     }
 
     cask_defaults = cask_settings.map do |name, value|
@@ -267,11 +277,16 @@ class ReaFull < Formula
         brew install --cask mitmproxy               # mitmdump
         brew install --cask android-platform-tools  # adb, Android devices
 
-      adb is the one cask tool the launcher configures: while the
-      android-platform-tools cask installs adb into #{HOMEBREW_PREFIX}/bin,
-      REA_ADB_PATH points at it, so installing the cask later completes the
-      Android device support without reinstalling this keg. Without the cask
-      the setting is left unset and REA keeps looking for adb on PATH.
+      adb and mitmdump are the cask tools the launcher configures: while the
+      android-platform-tools cask installs adb into #{HOMEBREW_PREFIX}/bin and
+      the mitmproxy cask links mitmdump there, REA_ADB_PATH and
+      REA_MITMDUMP_COMMAND point at them, so installing either cask later
+      completes that integration without reinstalling this keg. Without a cask
+      its setting stays unset and REA keeps looking on PATH.
+
+      Managed reconstruction uses ILSpy's `ilspycmd`, installed by this formula
+      and named by REA_ILSPY_CMD_PATH. `rea doctor` probes it, and the agent can
+      decompile a .NET assembly with it before importing the C# as inference.
 
       IDA and JEB are not in Homebrew. `rea doctor --json` inspects the engines
       and agent registrations only; the optional integrations are wired by the
@@ -293,7 +308,8 @@ class ReaFull < Formula
       REA_APKTOOL_COMMAND REA_BINWALK_COMMAND REA_CAPINFOS_COMMAND
       REA_GDB_COMMAND REA_RIZIN_COMMAND REA_SIGROK_COMMAND
       REA_TSHARK_COMMAND REA_UNBLOB_COMMAND REA_WABT_BIN_DIRECTORY
-      REA_YARA_COMMAND REA_ADB_PATH JAVA_HOME
+      REA_YARA_COMMAND REA_ILSPY_CMD_PATH REA_ADB_PATH
+      REA_MITMDUMP_COMMAND JAVA_HOME
     ].each do |setting|
       assert_includes launcher, setting
     end
@@ -338,5 +354,6 @@ class ReaFull < Formula
     assert_path_exists formula_opt_bin("wireshark")/"capinfos"
     assert_path_exists formula_opt_bin("unblob")/"unblob"
     assert_path_exists formula_opt_bin("yara")/"yara"
+    assert_path_exists formula_opt_bin("ilspycmd")/"ilspycmd"
   end
 end
