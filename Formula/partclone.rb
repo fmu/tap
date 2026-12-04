@@ -19,8 +19,8 @@
 class Partclone < Formula
   desc "Utilities to back up and restore the used blocks of partitions"
   homepage "https://partclone.org/"
-  url "https://github.com/Thomas-Tsai/partclone/archive/refs/tags/0.3.55.tar.gz"
-  sha256 "bbef594e5089c7a811da1a05f80fe0b6687c1f06d1f5a201c2fb9bdfd572f39c"
+  url "https://github.com/Thomas-Tsai/partclone/archive/refs/tags/0.3.56.tar.gz"
+  sha256 "0604fc855c0a338f9263cb7a0b8530f6e8b041dc453322222839e903c9c5f59a"
   license "GPL-2.0-or-later"
 
   livecheck do
