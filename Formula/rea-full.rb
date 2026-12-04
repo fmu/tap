@@ -17,6 +17,7 @@
 #   Wakaru      wakaru@1.14.0 REA_WAKARU_COMMAND (Linux x64, macOS arm64)
 #   YARA        yara         REA_YARA_COMMAND (caller-supplied rule files)
 #   ILSpy       ilspycmd     REA_ILSPY_CMD_PATH (managed decompilation)
+#   pwntools    pwntools@4.15.0 REA_PWNTOOLS_PYTHON (Linux x64 only)
 #   adb         android-platform-tools cask
 #                            REA_ADB_PATH (Android Device Bridge)
 #
@@ -79,7 +80,9 @@ class ReaFull < Formula
   # Revision 1 adds the ilspycmd dependency and the guarded mitmdump default,
   # which changes the launcher without changing the packaged release
   # (AGENTS.md).
-  revision 1
+  # Revision 2 pins the pwntools profile REA verifies and exports
+  # REA_PWNTOOLS_PYTHON on the Linux x64 host its adapter supports.
+  revision 2
 
   depends_on "apktool"
   depends_on "binwalk"
@@ -107,8 +110,9 @@ class ReaFull < Formula
   end
 
   on_linux do
-    # REA runs Wakaru natively on Linux x64 only; see the note above and the
-    # launcher setting below.
+    # Both adapters are Linux x64 only; see the notes above and the launcher
+    # settings below.
+    depends_on "pwntools@4.15.0" if Hardware::CPU.intel?
     depends_on "wakaru@1.14.0" if Hardware::CPU.intel?
   end
 
@@ -148,6 +152,7 @@ class ReaFull < Formula
       settings["REA_JAVASCRIPT_PRLIMIT_COMMAND"] = formula_opt_bin("prlimit-shim")/"prlimit-shim"
     elsif OS.linux? && Hardware::CPU.intel?
       settings["REA_WAKARU_COMMAND"] = formula_opt_bin("wakaru@1.14.0")/"wakaru"
+      settings["REA_PWNTOOLS_PYTHON"] = formula_opt_libexec("pwntools@4.15.0")/"bin/python"
     end
 
     # The Ghidra bridge is verified with the openjdk@21 that ghidra@12.2
@@ -259,6 +264,10 @@ class ReaFull < Formula
       and the host gate Formula/rea.rb relaxes. Elsewhere the provider reports
       itself unavailable, whatever is installed.
 
+      On Linux x64 the bundle also pins the pwntools profile REA verifies
+      (`pwntools@4.15.0` with pyelftools 0.33 and unicorn 2.1.2) and exports
+      REA_PWNTOOLS_PYTHON; that adapter is Linux x64 only.
+
       This formula is an alternative to the plain `rea` formula, not an
       addition: both provide `bin/rea` and `bin/rea-agents`, and installing one
       after the other replaces those commands (Homebrew reports the overwritten
@@ -334,14 +343,18 @@ class ReaFull < Formula
     if OS.mac? && Hardware::CPU.arm?
       assert_includes launcher, "REA_WAKARU_COMMAND"
       assert_includes launcher, "REA_JAVASCRIPT_PRLIMIT_COMMAND"
+      refute_includes launcher, "REA_PWNTOOLS_PYTHON"
       assert_path_exists formula_opt_bin("wakaru@1.14.0")/"wakaru"
       assert_path_exists formula_opt_bin("prlimit-shim")/"prlimit-shim"
     elsif OS.linux? && Hardware::CPU.intel?
       assert_includes launcher, "REA_WAKARU_COMMAND"
+      assert_includes launcher, "REA_PWNTOOLS_PYTHON"
       refute_includes launcher, "REA_JAVASCRIPT_PRLIMIT_COMMAND"
       assert_path_exists formula_opt_bin("wakaru@1.14.0")/"wakaru"
+      assert_path_exists formula_opt_libexec("pwntools@4.15.0")/"bin/python"
     else
       refute_includes launcher, "REA_WAKARU_COMMAND"
+      refute_includes launcher, "REA_PWNTOOLS_PYTHON"
     end
 
     assert_path_exists formula_opt_bin("rizin")/"rizin"

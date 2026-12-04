@@ -122,6 +122,7 @@ jobs:
                 fmu/tap/prlimit-shim \
                 fmu/tap/hermes-decomp \
                 fmu/tap/ilspycmd \
+                fmu/tap/pwntools@4.15.0 \
                 fmu/tap/qwen3-embed \
                 fmu/tap/figcraft-cli \
                 fmu/tap/solidcraft-cli \
@@ -182,6 +183,7 @@ jobs:
             brew install fmu/tap/prlimit-shim
             brew install fmu/tap/hermes-decomp
             brew install fmu/tap/ilspycmd
+            brew install fmu/tap/pwntools@4.15.0
             brew install fmu/tap/figcraft-cli
             brew install fmu/tap/solidcraft-cli
             brew install fmu/tap/shurectl
@@ -286,6 +288,7 @@ jobs:
             brew test fmu/tap/prlimit-shim
             brew test fmu/tap/hermes-decomp
             brew test fmu/tap/ilspycmd
+            brew test fmu/tap/pwntools@4.15.0
             brew test fmu/tap/figcraft-cli
             brew test fmu/tap/solidcraft-cli
             brew test fmu/tap/shurectl

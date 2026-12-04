@@ -95,7 +95,8 @@ Rizin is the other optional integration this tap can supply
 (`brew install rizin`, then `REA_RIZIN_COMMAND`); gdb, objdump, apktool, adb,
 binwalk, tshark, WABT, sigrok, Wakaru (Linux x64, macOS arm64), YARA, mitmdump,
 IDA, JEB and Cutter are detected from `PATH` or their own `REA_*` setting and
-are not dependencies of this formula.
+are not dependencies of this formula. pwntools is the exception that names a
+Python rather than a command (`REA_PWNTOOLS_PYTHON`, Linux x64 only).
 `brew install fmu/tap/rea-full` is the alternative that adds the ones Homebrew
 packages and the `rea`/`rea-agents` launchers that export their settings (see
 below); `rea doctor --json` reports the analysis engines and the agent
@@ -137,6 +138,7 @@ settings, so nothing has to be added to a shell profile:
 | JavaScript deobfuscation | `wakaru@1.14.0` (Linux x64, macOS arm64) | `REA_WAKARU_COMMAND`, `REA_JAVASCRIPT_PRLIMIT_COMMAND` |
 | file scanning | `yara` | `REA_YARA_COMMAND` |
 | managed decompilation | `ilspycmd` | `REA_ILSPY_CMD_PATH` |
+| native artifacts | `pwntools@4.15.0` (Linux x64 only) | `REA_PWNTOOLS_PYTHON` |
 
 `wakaru@1.14.0` is the one conditional row. REA runs the provider natively on
 Linux x64; on macOS arm64 the bundle adds `wakaru@1.14.0` plus
@@ -148,6 +150,11 @@ keg is pinned to 1.14.0 —
 the release REA's report parser is verified with — rather than tracking
 upstream's latest, because any other accepted release makes every recovery carry
 a "parser was not verified" limitation.
+
+On Linux x64 the bundle also pins the pwntools profile REA verifies —
+`pwntools@4.15.0` with pyelftools 0.33 and unicorn 2.1.2, the versions its bridge
+compares literally before reading a crash or a binary layout — and exports
+`REA_PWNTOOLS_PYTHON`. The adapter is Linux x64 only, like REA's own gate.
 
 `yara` is the one unconditional tool row: REA scans caller-supplied YARA rule
 files and bundles no rules, so the formula points `REA_YARA_COMMAND` at the
@@ -1249,8 +1256,11 @@ hand for REA, and `ghidra@12.1` stays pinned by hand for ghidra-mcp.
 GitHub release. `wakaru@1.14.0` is pinned by hand too: REA names the release its
 Wakaru report parser is verified with in documentation rather than in a version
 constant a bump script could read, so the pin moves with a human decision (and a
-new keg name), like the Ghidra one. `prlimit-shim` has no upstream release at
-all: its script lives in `tools/`, and the formula pins the script's checksum.
+new keg name), like the Ghidra one. `pwntools@4.15.0` is hand-pinned for the same
+reason: its verified `4.15.0`/`0.33`/`2.1.2` profile lives in REA's bridge source
+rather than in a release feed the bump follows. `prlimit-shim` has no upstream
+release at all: its script lives in `tools/`, and the formula pins the script's
+checksum.
 
 CI also runs `python3 scripts/bump/rea.py --check`, which compares the tap's
 engine pins with the releases the pinned REA version verifies and exits non-zero

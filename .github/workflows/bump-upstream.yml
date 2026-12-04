@@ -25,7 +25,8 @@ name: bump upstream
 # silently publishing a tap whose packages disagree. Formula/wakaru@1.14.0.rb is
 # absent for the same reason: REA names the Wakaru release its report parser is
 # verified with in documentation, not in a constant a script can read, so the
-# pin is a human decision (and a renamed keg).
+# pin is a human decision (and a renamed keg). Formula/pwntools@4.15.0.rb is also
+# absent: the versions it must supply live in REA's bridge source.
 on:
   schedule:
     # Upstream releases at its own pace; a cheap API poll every 30 minutes is
