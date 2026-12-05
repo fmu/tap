@@ -9,13 +9,13 @@ class Gbrain < Formula
   if OS.mac?
     depends_on arch: :arm64
 
-    url "https://github.com/garrytan/gbrain/releases/download/v0.60.800.0/gbrain-darwin-arm64"
-    sha256 "cd276245fe2e1d2ddcc44ec189eeb70c628d9a4000b487a39cee78e8aafb7134"
+    url "https://github.com/garrytan/gbrain/releases/download/v0.60.806.0/gbrain-darwin-arm64"
+    sha256 "75458d54e6280d3f5b92264bdb34769167ca72f782158b4ebb3495716dad0ef0"
   else
     depends_on arch: :x86_64
 
-    url "https://github.com/garrytan/gbrain/releases/download/v0.60.800.0/gbrain-linux-x64"
-    sha256 "7d72bb5014a3dc9d6ed7f3a69c411f0b18b4d3c3cbc2b189d22f094ced2f9a4e"
+    url "https://github.com/garrytan/gbrain/releases/download/v0.60.806.0/gbrain-linux-x64"
+    sha256 "168ba8e645562c5e0e6a40b35ec3548e5ebf9a719a8c7f25d4dff48ec88d3207"
   end
 
   livecheck do

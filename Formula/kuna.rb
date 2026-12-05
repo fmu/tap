@@ -16,25 +16,25 @@ class Kuna < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/Noelo-Lab/kuna/releases/download/v1.1014/kuna-v1.1014-macos-arm64.tar.gz"
-      sha256 "f1c7da24b31f4090c67a5628e6039701f2ad6d0e25bc57ab8b6fcc7bf1d60595"
+      url "https://github.com/Noelo-Lab/kuna/releases/download/v1.1015/kuna-v1.1015-macos-arm64.tar.gz"
+      sha256 "32759d29559fb80c2565134d904c91990a3538c238c399efe12a06e9ef0d8e16"
     end
 
     on_intel do
-      url "https://github.com/Noelo-Lab/kuna/releases/download/v1.1014/kuna-v1.1014-macos-x86_64.tar.gz"
-      sha256 "6a6bb79358df12297d6f62ada03cc123e2d7ad5eada0f7b35facbd3681f54a72"
+      url "https://github.com/Noelo-Lab/kuna/releases/download/v1.1015/kuna-v1.1015-macos-x86_64.tar.gz"
+      sha256 "a5a489012c81144c0a9051362ecec59fcc96f234f9c63d5a259c36febdcc5d8a"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/Noelo-Lab/kuna/releases/download/v1.1014/kuna-v1.1014-linux-x86_64.tar.gz"
-      sha256 "718c936c158d546f8184ab54e6082c62d720ca2f280239dde01582735ebf88ae"
+      url "https://github.com/Noelo-Lab/kuna/releases/download/v1.1015/kuna-v1.1015-linux-x86_64.tar.gz"
+      sha256 "f8598df140b6df48c7d516b35172697d88fc8121fc78312674b5cba42b9600e2"
     end
 
     on_arm do
-      url "https://github.com/Noelo-Lab/kuna/releases/download/v1.1014/kuna-v1.1014-linux-arm64.tar.gz"
-      sha256 "c1a04da351e4659c408aa51857fbc3719e44bf5e66094d56c7ab9691c6cb0b2c"
+      url "https://github.com/Noelo-Lab/kuna/releases/download/v1.1015/kuna-v1.1015-linux-arm64.tar.gz"
+      sha256 "6bc343b58b90f9c6cfd439fe4a4290a24f77096f2cf778acf287e518de49e522"
     end
   end
 
