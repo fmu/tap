@@ -20,8 +20,8 @@
 class SolidcraftCli < Formula
   desc "Headless SolidCraft engine to model, evaluate and export parametric 3D CAD"
   homepage "https://solidcraft.io/"
-  url "https://github.com/tangency-labs/solidcraft/releases/download/v0.55.0/solidcraft-cli-0.55.0-macos-universal.zip"
-  sha256 "4b32f57a7cbee6bf2df16e84821ddcb6169077334414fed16a0bf499f75f07d6"
+  url "https://github.com/tangency-labs/solidcraft/releases/download/v0.56.0/solidcraft-cli-0.56.0-macos-universal.zip"
+  sha256 "011a6e0f3a4e5c22da14263dd6dcaeb4056d8c04a46acb127941371da2243d73"
   license any_of: ["MIT", "Apache-2.0"]
 
   livecheck do
