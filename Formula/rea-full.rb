@@ -74,15 +74,14 @@
 class ReaFull < Formula
   desc "REA with every optional integration Homebrew can install as a formula"
   homepage "https://github.com/morluto/rea"
-  url "https://registry.npmjs.org/rea-agents/-/rea-agents-7.0.0.tgz"
-  sha256 "a416261db3116c5c2b8c6696562d12477afd76dc0ff33fb75a5a46284355d5ea"
+  url "https://registry.npmjs.org/rea-agents/-/rea-agents-7.1.0.tgz"
+  sha256 "a5df17c007fd6a85072a368c9b944f57699185909cdeee690d0ba274cbebf439"
   license "MIT"
   # Revision 1 adds the ilspycmd dependency and the guarded mitmdump default,
   # which changes the launcher without changing the packaged release
   # (AGENTS.md).
   # Revision 2 pins the pwntools profile REA verifies and exports
   # REA_PWNTOOLS_PYTHON on the Linux x64 host its adapter supports.
-  revision 2
 
   depends_on "apktool"
   depends_on "binwalk"
