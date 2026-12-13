@@ -24,10 +24,9 @@
 class SafariExtDearrow < Formula
   desc "DeArrow Safari web extension for descriptive YouTube titles and thumbnails"
   homepage "https://github.com/ajayyy/DeArrow"
-  url "https://github.com/ajayyy/DeArrow/releases/download/2.3.10/SafariExtension.zip"
-  sha256 "ae06461caca115e93ed0e9bb958414635736009f841f26f2812fd942990b5e33"
+  url "https://github.com/ajayyy/DeArrow/releases/download/2.3.11/SafariExtension.zip"
+  sha256 "89479cc8e126cd1986007fa05900b6ec052effe68530f69ba252c428bb57d79a"
   license "GPL-3.0-or-later"
-  revision 1
 
   livecheck do
     url :stable
