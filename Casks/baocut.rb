@@ -20,8 +20,8 @@
 # The DMG holds only BaoCut.app and an /Applications symlink: no pkg, daemon,
 # login item or privileged helper.
 cask "baocut" do
-  version "3.21.5-build.107"
-  sha256 "a162f0b3846f02f443841d8c54478183ad0ce9bf05da32526472c784dcbb4b78"
+  version "3.22.0-build.108"
+  sha256 "660e392ddb57b6bacb954f01f7c3696ebdb75e6f45e6b17903e9ccee6ff9bff3"
 
   url "https://github.com/jimliu/baocut/releases/download/baocut-v#{version}/BaoCut-#{version}-aarch64-apple-darwin.dmg"
   name "BaoCut"
