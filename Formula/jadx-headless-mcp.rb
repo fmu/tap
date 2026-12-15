@@ -9,8 +9,8 @@
 class JadxHeadlessMcp < Formula
   desc "Headless MCP server for Android APK static analysis"
   homepage "https://github.com/1013503897/jadx-headless-mcp"
-  url "https://github.com/1013503897/jadx-headless-mcp/releases/download/v0.8.0/jadx-headless-mcp-0.8.0-all.jar"
-  sha256 "4b9a01c23845c123c217840182d2b5f2c26a7ca20dec3d08810b310fc80a2372"
+  url "https://github.com/1013503897/jadx-headless-mcp/releases/download/v0.8.1/jadx-headless-mcp-0.8.1-all.jar"
+  sha256 "1348266d3a49df95b1547a244711b5dd19108a931e8da62271d8b60389096b10"
   license "Apache-2.0"
 
   livecheck do
