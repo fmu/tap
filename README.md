@@ -1001,7 +1001,7 @@ that cannot start.
 
 ### ghidra@12.2
 
-Ghidra 12.2, pinned for REA 7.0.0, which verifies its Ghidra bridge against that
+Ghidra 12.2, pinned for REA 7.1.0, which verifies its Ghidra bridge against that
 release. It is keg-only, so it coexists with core's `ghidra` and with the 12.1.4
 keg below without any of them owning `/opt/homebrew/bin/ghidraRun`.
 
@@ -1270,7 +1270,7 @@ A manual run can pin a specific tag for one package:
 
 ```bash
 gh workflow run bump-upstream.yml -f package=mornye -f tag=v5.2.6
-gh workflow run bump-upstream.yml -f package=rea -f tag=rea-agents-7.0.0
+gh workflow run bump-upstream.yml -f package=rea -f tag=rea-agents-7.1.0
 ```
 
 Bump scripts can also be run locally; they need only `python3` and, for the

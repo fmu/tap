@@ -77,11 +77,6 @@ class ReaFull < Formula
   url "https://registry.npmjs.org/rea-agents/-/rea-agents-7.1.0.tgz"
   sha256 "a5df17c007fd6a85072a368c9b944f57699185909cdeee690d0ba274cbebf439"
   license "MIT"
-  # Revision 1 adds the ilspycmd dependency and the guarded mitmdump default,
-  # which changes the launcher without changing the packaged release
-  # (AGENTS.md).
-  # Revision 2 pins the pwntools profile REA verifies and exports
-  # REA_PWNTOOLS_PYTHON on the Linux x64 host its adapter supports.
 
   depends_on "apktool"
   depends_on "binwalk"
