@@ -19,8 +19,8 @@
 class FigcraftCli < Formula
   desc "Headless FigCraft engine to design, prototype and export interfaces"
   homepage "https://getartcraft.com/apps/figcraft"
-  url "https://github.com/storytold/figcraft/releases/download/v0.20.0/figcraft-cli-0.20.0-macos-universal.zip"
-  sha256 "18afa7cce8e246f7c4e243cb190f4238d6cf29cb74e49a9e9dde4afad6e589bd"
+  url "https://github.com/storytold/figcraft/releases/download/v0.21.0/figcraft-cli-0.21.0-macos-universal.zip"
+  sha256 "e07575ec28a6d822f2233983c6024c3457c151a453e27b486255443e1289a21f"
   license any_of: ["MIT", "Apache-2.0"]
 
   livecheck do
