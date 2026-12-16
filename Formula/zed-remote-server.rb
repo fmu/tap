@@ -29,25 +29,25 @@ class ZedRemoteServer < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/zed-industries/zed/releases/download/v1.32.0/zed-remote-server-macos-aarch64.gz"
-      sha256 "075be3cf5ad1887b127a2124879a3031c1ab8131da58122bb97674002e1621ae"
+      url "https://github.com/zed-industries/zed/releases/download/v1.33.0/zed-remote-server-macos-aarch64.gz"
+      sha256 "c1046f51444cc40016f542f5abe3f3fdd12d462b49bb855a4a579e90f78e7dae"
     end
 
     on_intel do
-      url "https://github.com/zed-industries/zed/releases/download/v1.32.0/zed-remote-server-macos-x86_64.gz"
-      sha256 "0ae1c1b6b75bac43b6ac5f66995723599950e9d1282552dd4bb90baa6f0e81e4"
+      url "https://github.com/zed-industries/zed/releases/download/v1.33.0/zed-remote-server-macos-x86_64.gz"
+      sha256 "adf43a5965ce6989186899e3e63d336adaeb4dff1449cee4f11601038be55a5b"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/zed-industries/zed/releases/download/v1.32.0/zed-remote-server-linux-aarch64.gz"
-      sha256 "2e4496d7b77be53fd2cfdeb517ea5ca84836216b2ac83b90f51701f9662fbe1c"
+      url "https://github.com/zed-industries/zed/releases/download/v1.33.0/zed-remote-server-linux-aarch64.gz"
+      sha256 "5e38eee6e865278ad0474f300b27cdcd18eeb6edd19858c2d2b7539da043d1cc"
     end
 
     on_intel do
-      url "https://github.com/zed-industries/zed/releases/download/v1.32.0/zed-remote-server-linux-x86_64.gz"
-      sha256 "855f7e7b3eee5859b4b814e9272791a2919c4b8a52f885445f5062c5d3824d78"
+      url "https://github.com/zed-industries/zed/releases/download/v1.33.0/zed-remote-server-linux-x86_64.gz"
+      sha256 "baa10cd1a825a65337186d187290afed341ec90362391904b91cb75c41c66f23"
     end
   end
 
