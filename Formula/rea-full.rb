@@ -23,8 +23,8 @@
 #
 # The launcher also points REA at the pinned engines of the rea keg it depends
 # on (`ghidra@12.2`, `kuna@1.1000`, `jadx-headless-mcp@0.8.0`) and at the
-# openjdk@21 they are verified with. `brew info rea` documents the same
-# settings for the unconfigured CLI.
+# openjdk@25 that Ghidra 12.2 requires and the JADX bridge compiles against.
+# `brew info rea` documents the same settings for the unconfigured CLI.
 #
 # Wakaru is the one conditional integration. REA runs it on Linux x64 natively;
 # on macOS arm64 it runs through the host-gate relaxation Formula/rea.rb applies
@@ -77,6 +77,7 @@ class ReaFull < Formula
   url "https://registry.npmjs.org/rea-agents/-/rea-agents-7.1.0.tgz"
   sha256 "a5df17c007fd6a85072a368c9b944f57699185909cdeee690d0ba274cbebf439"
   license "MIT"
+  revision 1
 
   depends_on "apktool"
   depends_on "binwalk"
@@ -149,9 +150,9 @@ class ReaFull < Formula
       settings["REA_PWNTOOLS_PYTHON"] = formula_opt_libexec("pwntools@4.15.0")/"bin/python"
     end
 
-    # The Ghidra bridge is verified with the openjdk@21 that ghidra@12.2
-    # brings, and the JADX bridge needs a full JDK, which that release is.
-    java_home = Language::Java.java_home("21")
+    # Ghidra 12.2 requires Java 25 (application.java.min), and the JADX bridge
+    # needs a full JDK: openjdk@25, which rea depends on, is both.
+    java_home = Language::Java.java_home("25")
     settings["JAVA_HOME"] = java_home if java_home
 
     defaults = settings.map do |name, value|
@@ -316,6 +317,10 @@ class ReaFull < Formula
     ].each do |setting|
       assert_includes launcher, setting
     end
+
+    # JAVA_HOME is pinned to the JDK Ghidra 12.2 requires, not whatever JDK the
+    # host happens to have installed.
+    assert_includes launcher, "openjdk@25"
 
     # adb comes from the android-platform-tools cask, which a formula cannot
     # depend on, so the launcher may only set it while the cask's binary is

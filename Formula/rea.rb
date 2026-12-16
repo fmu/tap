@@ -45,6 +45,7 @@ class Rea < Formula
   url "https://registry.npmjs.org/rea-agents/-/rea-agents-7.1.0.tgz"
   sha256 "a5df17c007fd6a85072a368c9b944f57699185909cdeee690d0ba274cbebf439"
   license "MIT"
+  revision 1
 
   # The analysis engines, all keg-only versioned formulae pinned to the releases
   # above. The unversioned jadx-headless-mcp and kuna formulae track upstream's
@@ -59,9 +60,11 @@ class Rea < Formula
   depends_on "fmu/tap/kuna@1.1000"
 
   # REA itself runs on Node (engines: ^22.23.4 || ^24.22.1 || >=26.12.1) and
-  # spawns the Ghidra and JADX bridges as Java processes.
+  # spawns the Ghidra and JADX bridges as Java processes. Ghidra 12.2 declares
+  # Java 25 (application.java.min in its application.properties) and the JADX
+  # bridge compiles against a full JDK, so one pinned openjdk@25 serves both.
   depends_on "node"
-  depends_on "openjdk"
+  depends_on "openjdk@25"
 
   def install
     # `std_npm_args` repacks the published tarball (dropping its prepare/prepack
@@ -107,12 +110,13 @@ class Rea < Formula
       `rea doctor --json` reports the analysis engines and the agent
       registrations it can find; the optional integrations are not part of it.
 
-      Java: ghidra@12.2 brings the openjdk@21 that REA's Ghidra bridge is
-      verified with, while openjdk (latest) is installed for the JADX bridge.
-      REA selects a JDK from JAVA_HOME, then PATH, then Homebrew's `opt/openjdk`;
-      if doctor complains about the Ghidra JDK, export JAVA_HOME as
+      Java: ghidra@12.2 requires Java 25 (its application.properties sets
+      application.java.min=25), and openjdk@25 is the full JDK installed here
+      for both the Ghidra and the JADX bridges. REA selects a JDK from
+      JAVA_HOME, then PATH, then Homebrew's `opt/openjdk`; if doctor complains
+      about the JDK, export JAVA_HOME as
 
-        export JAVA_HOME="$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home"
+        export JAVA_HOME="#{formula_opt_prefix("openjdk@25")}/libexec/openjdk.jdk/Contents/Home"
 
       and re-run `rea setup`.
 
@@ -124,9 +128,9 @@ class Rea < Formula
       Complete Hopper's demo or licence dialog once in the same login session
       before REA launches it.
 
-      Android analysis needs a full JDK with jdk.compiler (openjdk provides it)
-      and the jar above. Ghidra analysis needs the native decompiler, which the
-      ghidra@12.2 formula compiles for this host.
+      Android analysis needs a full JDK with jdk.compiler (openjdk@25 provides
+      it) and the jar above. Ghidra analysis needs the native decompiler, which
+      the ghidra@12.2 formula compiles for this host.
 
       REA's other integrations are optional and read from PATH or their REA_*
       setting, so install only what you use. Rizin (the debugger/Cutter bridge)
@@ -157,5 +161,12 @@ class Rea < Formula
     assert_match "kuna 1.1000", shell_output("#{formula_opt_bin("kuna@1.1000")}/kuna --version")
     assert_path_exists formula_opt_libexec("jadx-headless-mcp@0.8.0")/"jadx-headless-mcp.jar"
     assert_path_exists formula_opt_libexec("ghidra@12.2")/"Ghidra/application.properties"
+
+    # Ghidra 12.2 requires Java 25 and the JADX bridge a full JDK, so the
+    # pinned dependency must provide both `java` and `javac`.
+    java_home = Language::Java.java_home("25")
+    refute_nil java_home
+    assert_path_exists java_home/"bin/java"
+    assert_path_exists java_home/"bin/javac"
   end
 end

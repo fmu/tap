@@ -67,7 +67,7 @@ the tap pins them together with REA instead of tracking each upstream latest:
 | `kuna@1.1000` | 1.1000 | `src/kuna/KunaRelease.ts` |
 | `ghidra@12.2` | 12.2 | `src/ghidra/GhidraReleasePolicy.ts` |
 
-The formula depends on all three, plus `node` and `openjdk`. `rea` finds its
+The formula depends on all three, plus `node` and `openjdk@25`. `rea` finds its
 engines through environment variables; set them once (the caveats print the
 same block) and `rea setup` copies the detected values into the agent
 registrations it writes:
@@ -102,11 +102,12 @@ packages and the `rea`/`rea-agents` launchers that export their settings (see
 below); `rea doctor --json` reports the analysis engines and the agent
 registrations it can find, not the optional integrations.
 
-Java note: `ghidra@12.2` brings the `openjdk@21` that REA's Ghidra bridge is
-verified against, while `openjdk` (latest) serves the JADX bridge. REA picks a
-JDK from `JAVA_HOME`, then `PATH`, then Homebrew's `opt/openjdk`; if doctor
-complains, export `JAVA_HOME` for `openjdk@21` before `rea setup`. The
-`rea-full` launcher defaults `JAVA_HOME` to that release already.
+Java note: `ghidra@12.2` requires Java 25 (Ghidra's `application.java.min`),
+and the formula depends on `openjdk@25`, the full JDK that also serves the JADX
+bridge. REA picks a JDK from `JAVA_HOME`, then `PATH`, then Homebrew's
+`opt/openjdk`; if doctor complains, export `JAVA_HOME` for `openjdk@25` before
+`rea setup`. The `rea-full` launcher defaults `JAVA_HOME` to that release
+already.
 
 Swift note: REA compiles a small Swift helper with `xcrun` when it inspects a
 provider, so `rea doctor` needs a Swift compiler; the Command Line Tools
@@ -164,8 +165,8 @@ core formula's binary on every host.
 `kuna@1.1000` and `ghidra@12.2`); the standalone `ghidra-mcp` server is not a REA
 provider, so it is not part of the bundle. The launcher supplies their settings
 too (`GHIDRA_INSTALL_DIR`, `REA_KUNA_COMMAND`, `REA_JADX_MCP_JAR` and
-`JAVA_HOME` for the verified `openjdk@21`), so neither the CLI nor the MCP
-registrations `rea setup` writes need exports:
+`JAVA_HOME` for the `openjdk@25` Ghidra 12.2 requires), so neither the CLI nor
+the MCP registrations `rea setup` writes need exports:
 
 ```bash
 brew install fmu/tap/rea-full
