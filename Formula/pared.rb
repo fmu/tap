@@ -14,8 +14,8 @@
 class Pared < Formula
   desc "Control Apple Intelligence features and remove downloaded models"
   homepage "https://github.com/4evy/pared"
-  url "https://github.com/4evy/pared/releases/download/2.3.0/pared-macos-arm64.tar.gz"
-  sha256 "c6ad249ebad3386c85a22b9b28cb2cb7db5ec6d0c5abb53949b16ce4afcc8eaa"
+  url "https://github.com/4evy/pared/releases/download/2.4.0/pared-macos-arm64.tar.gz"
+  sha256 "56d588ec20ae8e615e2fb45342c05483a1205e09bbcdb5508a352adcdcdb538d"
   license "MIT"
 
   livecheck do

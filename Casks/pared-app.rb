@@ -17,8 +17,8 @@
 # Formula/pared.rb, and a second Homebrew-owned `pared` in /opt/homebrew/bin would
 # shadow it and drift apart on upgrade.
 cask "pared-app" do
-  version "2.3.0"
-  sha256 "0a8176b190f3fdc923d690392fdc0a10fd900896869ff97ca3b1e6f2576ba99d"
+  version "2.4.0"
+  sha256 "f45ba6c095fb7eb6d10a265bd21186fab7d9e479c42a1f054c8070a66c0981dc"
 
   url "https://github.com/4evy/pared/releases/download/#{version}/pared-app-macos-arm64.zip"
   name "Pared"
