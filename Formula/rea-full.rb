@@ -77,6 +77,7 @@ class ReaFull < Formula
   url "https://registry.npmjs.org/rea-agents/-/rea-agents-7.2.0.tgz"
   sha256 "1c49ea2df2187a1dcb80add4a271cc981293d9cb99184128dce89607957d93f8"
   license "MIT"
+  revision 1
 
   depends_on "apktool"
   depends_on "binwalk"
@@ -86,6 +87,9 @@ class ReaFull < Formula
   depends_on "fmu/tap/ilspycmd"
   depends_on "fmu/tap/rea"
   depends_on "gdb"
+  # The launcher bakes the JDK Ghidra 12.2 requires; depend on it directly
+  # rather than through rea, so its opt prefix exists before install resolves it.
+  depends_on "openjdk@25"
   depends_on "rizin"
   depends_on "sigrok-cli"
   depends_on "unblob"
@@ -150,9 +154,13 @@ class ReaFull < Formula
     end
 
     # Ghidra 12.2 requires Java 25 (application.java.min), and the JADX bridge
-    # needs a full JDK: openjdk@25, which rea depends on, is both.
+    # needs a full JDK: openjdk@25, which this formula depends on, is both.
+    # Resolve that keg's JAVA_HOME explicitly and fail the install if it is
+    # missing rather than silently omitting the launcher default.
     java_home = Language::Java.java_home("25")
-    settings["JAVA_HOME"] = java_home if java_home
+    raise "openjdk@25 is required but JAVA_HOME could not be resolved" if java_home.nil?
+
+    settings["JAVA_HOME"] = java_home
 
     defaults = settings.map do |name, value|
       %Q(  ["#{name}", "#{value}"],)
@@ -320,6 +328,7 @@ class ReaFull < Formula
     # JAVA_HOME is pinned to the JDK Ghidra 12.2 requires, not whatever JDK the
     # host happens to have installed.
     assert_includes launcher, "openjdk@25"
+    assert_includes launcher, %Q(  ["JAVA_HOME", "#{Language::Java.java_home("25")}"],)
 
     # adb comes from the android-platform-tools cask, which a formula cannot
     # depend on, so the launcher may only set it while the cask's binary is
