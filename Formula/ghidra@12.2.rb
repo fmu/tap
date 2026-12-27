@@ -26,10 +26,13 @@ class GhidraAT122 < Formula
   version "12.2"
   sha256 "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67"
   license "Apache-2.0"
+  revision 1
 
   keg_only :versioned_formula
 
-  depends_on "openjdk@21"
+  # Ghidra 12.2 declares application.java.min=25, so the wrapper scripts and the
+  # native build need the JDK 25 keg (GhidraMCP's 12.1.4 keg stays on 21).
+  depends_on "openjdk@25"
 
   def install
     # Homebrew drops the single top-level directory for archives that have one;
@@ -47,7 +50,7 @@ class GhidraAT122 < Formula
     # where Ghidra looks after the build/ directory is removed.
     if OS.mac?
       platform = Hardware::CPU.arm? ? "mac_arm_64" : "mac_x86_64"
-      ENV["JAVA_HOME"] = Language::Java.java_home("21")
+      ENV["JAVA_HOME"] = Language::Java.java_home("25")
       ENV.prepend_path "PATH", "#{ENV["JAVA_HOME"]}/bin"
       # Keep the wrapper download and its caches inside the build directory.
       ENV["GRADLE_USER_HOME"] = (buildpath/".gradle-home").to_s
@@ -68,16 +71,18 @@ class GhidraAT122 < Formula
     libexec.install Dir[root ? "#{root}/*" : "*"]
 
     (bin/"ghidraRun").write_env_script libexec/"ghidraRun",
-                                       Language::Java.overridable_java_home_env("21")
+                                       Language::Java.overridable_java_home_env("25")
     (bin/"pyghidraRun").write_env_script libexec/"support/pyghidraRun",
-                                         Language::Java.overridable_java_home_env("21")
+                                         Language::Java.overridable_java_home_env("25")
     (bin/"analyzeHeadless").write_env_script libexec/"support/analyzeHeadless",
-                                             Language::Java.overridable_java_home_env("21")
+                                             Language::Java.overridable_java_home_env("25")
   end
 
   test do
     assert_match "application.version=12.2",
                  (libexec/"Ghidra/application.properties").read
+
+    assert_match "openjdk@25", (bin/"ghidraRun").read
 
     if OS.mac?
       platform = Hardware::CPU.arm? ? "mac_arm_64" : "mac_x86_64"
