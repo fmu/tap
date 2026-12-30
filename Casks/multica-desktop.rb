@@ -25,15 +25,15 @@
 # job, login item or privileged helper. The daemon the app manages is a child
 # process of the bundled CLI, not a service.
 cask "multica-desktop" do
-  version "0.19.0"
+  version "0.19.1"
 
   on_arm do
-    sha256 "55c7d34bc287c83c1d077565aec46bc0ad9423438616120481a2763a73a82f72"
+    sha256 "7cdad7bd1e14913f37fd2735a2d1d9fa6fa95c630d6ab371cba3d13fd4de51ee"
 
     url "https://github.com/multica-ai/multica/releases/download/v#{version}/multica-desktop-#{version}-mac-arm64.dmg"
   end
   on_intel do
-    sha256 "eb183f9b85cf7a4f5109346c8b31e2781012ab50b62c516b7498228979fc9e94"
+    sha256 "171132115d1b2b1524aa8560a05fe7192c4413b016ba2e43574d87d2bd1d238a"
 
     url "https://github.com/multica-ai/multica/releases/download/v#{version}/multica-desktop-#{version}-mac-x64.dmg"
   end
